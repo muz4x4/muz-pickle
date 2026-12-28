@@ -22,8 +22,8 @@ const TEXT: Record<Exclude<Section, 'Credits'>, readonly string[]> = {
     'Change picker chooses how a list picks. Surprise me uses a different one each time.',
     'For the animal race, choose one kind of animal or a mix. The numbers match your list.',
     'The dice add up to the number beside the winner. There is one die for every six things left to do, and a total that is too big is rolled again.',
-    'Tap the big button to start, or turn on shaking and shake the phone.',
-    'An iPhone’s silent switch turns the sound off, and so does the speaker button.',
+    'Tap the big button to start. To shake instead, open a list, tap Turn on shake to start, then Allow. An iPhone asks again each time you open Pickle.',
+    'No sound? Turn off silent mode on an iPhone or iPad, turn the volume up, and check the speaker button.',
   ],
   'Your data': [
     'Your lists are kept on this device only. Nothing is sent anywhere, and nobody else can see them.',

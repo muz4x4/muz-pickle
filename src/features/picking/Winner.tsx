@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { cheer } from '../../shows';
 import { Icon, Pickle, type IconName } from '../../ui';
 import { Confetti } from './Confetti';
 
@@ -15,6 +17,7 @@ interface Props {
 }
 
 export function Winner({ above, title, note, actions }: Props) {
+  useEffect(cheer, []);
   return (
     <div className="winner" role="alert">
       <Pickle className="dancing" />

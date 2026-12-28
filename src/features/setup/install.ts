@@ -11,15 +11,22 @@ export interface InstallSteps {
   isSeparate: boolean;
 }
 
+/** The Apple device this is, if it is one that can be on silent and asks before it shares movement. */
+export function appleDevice({ userAgent, touchPoints }: Device): 'iPhone' | 'iPad' | null {
+  if (/iPad/.test(userAgent) || (/Macintosh/.test(userAgent) && touchPoints > 1)) return 'iPad';
+  return /iPhone|iPod/.test(userAgent) ? 'iPhone' : null;
+}
+
+export const thisDevice = (): Device => ({ userAgent: navigator.userAgent, touchPoints: navigator.maxTouchPoints });
+
 /** How to keep Pickle handy on this device, in this browser's own words. */
-export function installSteps({ userAgent, touchPoints }: Device): InstallSteps {
-  const has = (pattern: RegExp) => pattern.test(userAgent);
-  const isIPad = has(/iPad/) || (has(/Macintosh/) && touchPoints > 1);
+export function installSteps(device: Device): InstallSteps {
+  const has = (pattern: RegExp) => pattern.test(device.userAgent);
+  const apple = appleDevice(device);
   const onScreen = (steps: readonly string[], isSeparate = false) => ({ title: 'Put Pickle on your Home Screen', steps, isSeparate });
 
-  if (isIPad || has(/iPhone|iPod/)) {
-    const device = isIPad ? 'iPad' : 'iPhone';
-    const add = ['Scroll down and tap Add to Home Screen, then Add.', `Open Pickle from its new icon on your ${device}.`];
+  if (apple) {
+    const add = ['Scroll down and tap Add to Home Screen, then Add.', `Open Pickle from its new icon on your ${apple}.`];
     if (has(/CriOS|EdgiOS|FxiOS/)) return onScreen([has(/CriOS/) ? 'Tap Share, at the right of the address bar.' : 'Open the browser’s menu and tap Share.', ...add], true);
     return onScreen(['Tap Share, the square with an arrow. If you can’t see it, tap the three dots first.', ...add], true);
   }

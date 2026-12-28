@@ -1,5 +1,8 @@
 # What changed
 
+## 0.3.1
+A show started by shaking now has sound. Setup has steps for the sound and for shaking on an iPhone or iPad, with a test sound. The first show also mentions silent mode. The crowd keeps cheering for the winner until you tap what to do next.
+
 ## 0.3.0
 Backing up through the share sheet no longer asks whether the file saved. It says Backed up, with a button for when it didn’t save. An overdue backup now shows as a wide red bar on the main screen, and is noticed when you return to an app left open.
 

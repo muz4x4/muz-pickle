@@ -2,8 +2,10 @@ import { useState, type ReactNode } from 'react';
 import { Dialog, Icon } from '../../ui';
 import { MakeBackup } from '../backups/MakeBackup';
 import { useBackup } from '../backups/useBackup';
-import { useLists, useServices } from '../hooks';
-import { installSteps } from './install';
+import { useLists, useServices, useStore } from '../hooks';
+import { ShakeToStart } from '../lists/ShakeToStart';
+import { appleDevice, installSteps, thisDevice } from './install';
+import { TestSound } from './TestSound';
 
 const isInstalled = () => matchMedia('(display-mode: standalone)').matches || ('standalone' in navigator && navigator.standalone === true);
 
@@ -15,10 +17,12 @@ interface Step {
 
 /** One step at a time, and every one can be skipped. */
 export function SetupGuide({ onNewList, onDemo, onClose }: { onNewList(): void; onDemo(): void; onClose(): void }) {
-  const { setSettings } = useServices();
+  const { settings, setSettings } = useServices();
+  const { knowsSilentMode, wantsShaking } = useStore(settings);
   const { lists, backup } = useLists();
   const making = useBackup();
-  const install = installSteps({ userAgent: navigator.userAgent, touchPoints: navigator.maxTouchPoints });
+  const apple = appleDevice(thisDevice());
+  const install = installSteps(thisDevice());
   const steps: Step[] = [
     {
       title: install.title,
@@ -30,6 +34,10 @@ export function SetupGuide({ onNewList, onDemo, onClose }: { onNewList(): void; 
         </>
       ),
     },
+    ...(apple ? [
+      { title: 'Turn on the sound', isDone: knowsSilentMode, body: <TestSound device={apple} /> },
+      { title: 'Turn on shaking', isDone: wantsShaking, body: <><p>A good shake can start a picker. Your {apple} asks first, each time you open Pickle.</p><ShakeToStart /></> },
+    ] : []),
     { title: 'Make your first list', isDone: lists.length > 0, body: <button className="main wide" onClick={onNewList}><Icon name="add" /> Make a list</button> },
     {
       title: 'Make a first backup',

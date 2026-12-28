@@ -1,11 +1,12 @@
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useState } from 'react';
 import { addItems, describePicker, itemsDone, itemsToDo, putAllBack, removeItem, renameItem, setDone, type Item, type TaskList } from '../../domain';
-import { useServices, useStore } from '../hooks';
+import { useServices } from '../hooks';
 import { AddItems } from './AddItems';
 import { ItemRow } from './ItemRow';
 import { ListJar } from './ListJar';
 import { PickerPicture } from './PickerPicture';
 import { PickerSheet } from './PickerSheet';
+import { ShakeToStart } from './ShakeToStart';
 import { Icon } from '../../ui';
 
 interface Props {
@@ -73,18 +74,4 @@ export function ListScreen({ list, onPick, onFinish }: Props) {
       )}
     </div>
   );
-}
-
-function ShakeToStart({ onShake }: { onShake(): void }) {
-  const { shaking } = useServices();
-  const state = useStore(shaking.state);
-  const [wasRefused, setWasRefused] = useState(false);
-  const start = useEffectEvent(() => {
-    if (!document.querySelector('dialog[open]')) onShake();
-  });
-  useEffect(() => shaking.onShake(() => start()), [shaking]);
-  if (state === 'ready') return <small className="soft">or shake to start</small>;
-  if (state === 'unavailable') return null;
-  if (wasRefused) return <small className="soft">Shaking stays off. The button still works.</small>;
-  return <button className="soft" onClick={() => void shaking.ask().then((isAllowed) => setWasRefused(!isAllowed))}><Icon name="shake" /> Turn on shake to start</button>;
 }
