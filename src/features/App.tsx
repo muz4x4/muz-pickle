@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { COLOURS, finishItem, makeDemoLists, makeList, progressOf, type Item, type PickerId, type TaskList } from '../domain';
 import { isLocked, type Services } from '../services';
-import { wakeSound } from '../shows';
+import { muteSound, restSound, wakeSound } from '../shows';
 import { BackupSheet } from './backups/BackupSheet';
 import { Header } from './Header';
 import { HelpSheet } from './help/HelpSheet';
@@ -25,11 +25,11 @@ export function App({ services }: { services: Services }) {
   return <ServicesContext value={services}><Screens services={services} /></ServicesContext>;
 }
 
-function Screens({ services: { lists: store, settings, setSettings } }: { services: Services }) {
+function Screens({ services: { lists: store, settings, setSettings, shaking } }: { services: Services }) {
   const state = useLists();
   const { lists, name } = state;
   const { status, isReminderDue } = useBackupStatus();
-  const { setup, hasSeenTerms, isBackingUp } = useStore(settings);
+  const { setup, hasSeenTerms, isBackingUp, wantsShaking, isMuted } = useStore(settings);
   const [listId, setListId] = useState<string | null>(null);
   const [sheet, setSheet] = useState<SheetName | null>(null);
   const [editing, setEditing] = useState<TaskList | null>(null);
@@ -39,7 +39,17 @@ function Screens({ services: { lists: store, settings, setSettings } }: { servic
   const [wasInterrupted, setWasInterrupted] = useState(isBackingUp);
   const list = lists.find(({ id }) => id === listId);
   const isDemo = name === 'demo';
+  useEffect(() => muteSound(isMuted), [isMuted]);
   const colour = COLOURS[list?.colour ?? 'Gherkin'];
+  // Any tap will do, so that a show started by a shake, which isn't a tap, has sound too.
+  useEffect(() => {
+    document.addEventListener('click', wakeSound, true);
+    document.addEventListener('visibilitychange', restSound);
+    return () => {
+      document.removeEventListener('click', wakeSound, true);
+      document.removeEventListener('visibilitychange', restSound);
+    };
+  }, []);
   useEffect(() => document.body.style.setProperty('--colour', colour), [colour]);
 
   const close = () => setSheet(null);
@@ -55,7 +65,6 @@ function Screens({ services: { lists: store, settings, setSettings } }: { servic
 
   function startPick(): void {
     if (!list) return;
-    wakeSound();
     const next = makePick(list, lastPicker);
     setPick(next);
     setLastPicker(next.picker);
@@ -78,7 +87,7 @@ function Screens({ services: { lists: store, settings, setSettings } }: { servic
 
   if (isLocked(state)) return <UnreadableScreen isNewer={state.trouble === 'newer'} />;
   if (pick && !end) return <PickStage pick={pick} onEnd={(couldNotShow) => win(pick, couldNotShow)} onLeave={closeStage} />;
-  if (end === 'all-done') return <Winner above="Nothing left on this list" title="All done!" actions={[{ label: 'Lovely', icon: 'heart', run: closeStage }]} />;
+  if (end === 'all-done') return <Winner key="all-done" above="Nothing left on this list" title="All done!" actions={[{ label: 'Lovely', icon: 'heart', run: closeStage }]} />;
   if (pick) {
     const isOnly = pick.items.length === 1;
     return (
@@ -108,7 +117,7 @@ function Screens({ services: { lists: store, settings, setSettings } }: { servic
         {!list && !isDemo && status === 'overdue' && <button className="overdue-bar" onClick={() => setSheet('backup')}><Icon name="backup" /> Backup overdue. Back up now</button>}
         {list ? <ListScreen list={list} onPick={startPick} onFinish={finish} />
           : isWelcome ? <Welcome onDemo={() => void openDemo()} onSetup={() => setSheet('setup')} />
-            : <HomeScreen lists={lists} onOpen={goTo} onNew={() => setEditing(makeList(lists.length))} />}
+            : <HomeScreen lists={lists} onOpen={(id) => { if (wantsShaking) void shaking.ask(); goTo(id); }} onNew={() => setEditing(makeList(lists.length))} />}
         {!list && !isDemo && setup === 'started' && <button className="plain wide" onClick={() => setSheet('setup')}><Icon name="setup" /> Finish setup</button>}
         {!list && <footer>This is a trial version. Please don’t rely on it for anything important yet.</footer>}
       </main>

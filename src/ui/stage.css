@@ -6,6 +6,7 @@
 .stage-back { left: calc(var(--gap) + env(safe-area-inset-left)); bottom: calc(var(--gap) + env(safe-area-inset-bottom)); }
 .stage-skip { right: calc(var(--gap) + env(safe-area-inset-right)); bottom: calc(var(--gap) + env(safe-area-inset-bottom)); }
 .stage-mute { right: calc(var(--gap) + env(safe-area-inset-right)); top: calc(8px + env(safe-area-inset-top)); }
+.stage-hint { left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); translate: -50%; width: max-content; max-width: calc(100% - 32px); padding: 8px 16px; border-radius: 16px; background: rgb(12 19 16 / .85); text-align: center; font-size: 16px; }
 .stage-wait { inset: 0; display: grid; place-content: center; color: var(--soft); font-size: 20px; }
 .key {
   top: calc(56px + env(safe-area-inset-top)); left: calc(var(--gap) + env(safe-area-inset-left)); right: calc(var(--gap) + env(safe-area-inset-right)); height: 112px;

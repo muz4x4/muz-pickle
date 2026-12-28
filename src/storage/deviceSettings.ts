@@ -6,10 +6,14 @@ export interface DeviceSettings {
   hasSeenTerms: boolean;
   /** Set while a backup is being handed over, so an interrupted one can be finished. */
   isBackingUp: boolean;
+  /** Shaking was turned on. iPhones forget that each time the app is opened, so it is asked for again. */
+  wantsShaking: boolean;
+  /** Told about silent mode, by the setup guide or the first show. */
+  knowsSilentMode: boolean;
 }
 
 const KEY = 'muz-pickle-settings';
-const FIRST: DeviceSettings = { isMuted: false, setup: 'not-started', hasSeenTerms: false, isBackingUp: false };
+const FIRST: DeviceSettings = { isMuted: false, setup: 'not-started', hasSeenTerms: false, isBackingUp: false, wantsShaking: false, knowsSilentMode: false };
 
 /** Losing one of these choices does no harm, so a browser that refuses them is not a fault. */
 export function readSettings(): DeviceSettings {

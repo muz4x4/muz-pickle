@@ -1,7 +1,8 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { PICKERS } from '../../domain';
-import { loadShow, loadStageCanvas, muteSound, stopSounds, type Show, type Space } from '../../shows';
+import { loadShow, loadSounds, loadStageCanvas, stopSounds, type Show, type Space } from '../../shows';
 import { useServices, useStore } from '../hooks';
+import { appleDevice, thisDevice } from '../setup/install';
 import type { Pick } from './pick';
 import { Icon } from '../../ui';
 
@@ -21,15 +22,18 @@ export function PickStage({ pick, onEnd, onLeave }: Props) {
   const holder = useRef<HTMLDivElement>(null);
   const [isReady, setIsReady] = useState(false);
   const { settings, setSettings } = useServices();
-  const { isMuted } = useStore(settings);
+  const { isMuted, knowsSilentMode } = useStore(settings);
+  // An app can't tell that a phone is on silent, so the first show says where to look.
+  const [silentDevice] = useState(() => (knowsSilentMode ? null : appleDevice(thisDevice())));
   const end = useEffectEvent(onEnd);
 
-  useEffect(() => muteSound(isMuted), [isMuted]);
+  useEffect(() => setSettings({ knowsSilentMode: true }), [setSettings]);
   useEffect(() => {
     let isOver = false;
     let show: Show | undefined;
     let frame = 0;
 
+    void loadSounds(['cheering']); // for the winner, straight after the show
     async function play(): Promise<void> {
       const [makeShow, canvas] = await Promise.all([loadShow[pick.picker](), loadStageCanvas()]);
       const made = await makeShow(pick.items, pick.chosen, { racers: pick.racers });
@@ -70,6 +74,7 @@ export function PickStage({ pick, onEnd, onLeave }: Props) {
       </ol>
       {!isReady && <p className="stage-wait" role="status">Getting it ready…</p>}
       <button className="icon stage-mute" aria-label={isMuted ? 'Turn sound on' : 'Turn sound off'} onClick={() => setSettings({ isMuted: !isMuted })}><Icon name={isMuted ? 'soundOff' : 'soundOn'} /></button>
+      {silentDevice && !isMuted && <p className="stage-hint">No sound? Turn off silent mode on your {silentDevice}.</p>}
       <button className="plain stage-back" onClick={onLeave}><Icon name="back" /> Back</button>
       <button className="plain stage-skip" onClick={() => onEnd()}><Icon name="skip" /> Skip</button>
     </div>
