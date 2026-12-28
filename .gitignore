@@ -1,0 +1,27 @@
+# This repo is meant to be public. Nothing personal belongs in it.
+# See CLAUDE.md.
+
+# Personal data: backups and screenshots
+/private/
+*.backup
+muz-pickle-20*
+*.heic
+IMG_*
+
+# Keys and local settings
+.env
+.env.*
+*.pem
+*.key
+client_secret*.json
+
+# Words the personal-data check looks for. Never commit this list.
+.personal-words*
+
+# Build output and tools
+node_modules/
+dist/
+coverage/
+.DS_Store
+test-results/
+playwright-report/
