@@ -8,10 +8,13 @@ export type { Show, ShowItem, Space } from './show';
 export const loadShow: Record<PickerId, () => Promise<MakeShow>> = {
   balls: () => import('./balls').then((show) => show.makeBalls),
   birds: () => import('./birds').then((show) => show.makeBirds),
+  bowling: () => import('./bowling').then((show) => show.makeBowling),
   cards: () => import('./cards').then((show) => show.makeCards),
   dice: () => import('./dice').then((show) => show.makeDice),
   globe: () => import('./globe').then((show) => show.makeGlobe),
+  marbles: () => import('./marbles').then((show) => show.makeMarbles),
   race: () => import('./race').then((show) => show.makeRace),
+  straws: () => import('./straws').then((show) => show.makeStraws),
   tower: () => import('./tower').then((show) => show.makeTower),
   wheel: () => import('./wheel').then((show) => show.makeChocolateWheel),
 };

@@ -2,10 +2,13 @@
 export const PICKERS = {
   balls: { name: 'Number balls', start: 'Start the machine', about: 'about 10 seconds' },
   birds: { name: 'Last bird in the tree', start: 'Shake the tree', about: 'about 15 seconds' },
+  bowling: { name: 'Bowling', start: 'Bowl the ball', about: 'about 10 seconds' },
   cards: { name: 'Pick a card', start: 'Shuffle the cards', about: 'about 10 seconds' },
   dice: { name: 'Dice in a cup', start: 'Shake the cup', about: 'about 10 seconds' },
   globe: { name: 'Snow globe', start: 'Shake the globe', about: 'about 10 seconds' },
+  marbles: { name: 'Marbles in a bag', start: 'Shake the bag', about: 'about 10 seconds' },
   race: { name: 'Animal race', start: 'Start the race', about: 'about 15 seconds' },
+  straws: { name: 'Draw straws', start: 'Draw the straws', about: 'about 10 seconds' },
   tower: { name: 'Champagne tower', start: 'Bump the table', about: 'about 10 seconds' },
   wheel: { name: 'Chocolate wheel', start: 'Spin the wheel', about: 'about 12 seconds' },
 } as const;

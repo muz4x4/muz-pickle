@@ -2,11 +2,12 @@ import {
   CatmullRomCurve3, CylinderGeometry, Group, LatheGeometry, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Quaternion, SphereGeometry, TorusGeometry, TubeGeometry, Vector2, Vector3,
 } from 'three';
 import { mixBalls } from './ballMix';
-import { boldFont, clearGlass, drawnTexture, INK, texturesReady } from './materials';
+import { clearGlass, texturesReady } from './materials';
 import { between, clamp, ease, mix, progress } from './maths';
+import { numberedBall, shiny } from './numbered';
 import { makeParquet } from './parquet';
 import { addLamp, openStage } from './scene';
-import type { MakeShow, ShowItem } from './show';
+import type { MakeShow } from './show';
 import { loadSounds, playSound } from './sound';
 
 const DRUM = 1.5;
@@ -17,26 +18,6 @@ const DRAWN = 5.6;
 const CAUGHT = 6.4;
 const OUT = 8.3;
 const ENDING = 2.6;
-
-/** A coloured ball with its number in a white spot on every side, so that it can always be read. */
-function paintBall({ number, colour }: ShowItem) {
-  return drawnTexture(1024, 512, (pen) => {
-    pen.fillStyle = colour;
-    pen.fillRect(0, 0, 1024, 512);
-    for (const x of [128, 384, 640, 896]) {
-      pen.fillStyle = '#fffdf6';
-      pen.beginPath();
-      pen.arc(x, 256, 84, 0, 7);
-      pen.fill();
-      pen.strokeStyle = INK;
-      pen.lineWidth = 4;
-      pen.stroke();
-      pen.fillStyle = INK;
-      pen.font = boldFont(number > 99 ? 72 : 96);
-      pen.fillText(String(number), x, 262);
-    }
-  });
-}
 
 function makeMachine() {
   const machine = new Group();
@@ -85,7 +66,10 @@ export const makeBalls: MakeShow = async (items, chosen) => {
   const mixer = mixBalls(items.length, DRUM, size);
   const shape = new SphereGeometry(size, 40, 28);
   const models = items.map((item) => {
-    const model = new Mesh(shape, new MeshPhysicalMaterial({ map: paintBall(item), roughness: 0.28, clearcoat: 0.7, clearcoatRoughness: 0.12 }));
+    const model = new Mesh(shape, shiny(numberedBall(item, (pen, width, height) => {
+      pen.fillStyle = item.colour;
+      pen.fillRect(0, 0, width, height);
+    })));
     model.castShadow = true;
     model.rotation.set(between(0, 6), between(0, 6), between(0, 6));
     scene.add(model);
