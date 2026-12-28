@@ -1,5 +1,8 @@
 # What changed
 
+## 0.3.4
+The It didn’t save button no longer shows after sharing a backup. If the file didn’t save, tap Back up again.
+
 ## 0.3.3
 Each show now gives its graphics memory back as soon as it closes.
 

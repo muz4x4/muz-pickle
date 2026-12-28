@@ -47,7 +47,7 @@ async function comeBackLater(page: Page) {
 
 const bar = (page: Page) => page.getByRole('button', { name: /Backup overdue/ });
 
-test('an overdue backup shows a red bar, and sharing clears it unless the file did not save', async ({ page }) => {
+test('an overdue backup shows a red bar, and sharing clears it', async ({ page }) => {
   await openWithList(page, 'works');
   await comeBackLater(page);
   await expect(page.getByText('Your backup is overdue.')).toBeVisible();
@@ -58,9 +58,8 @@ test('an overdue backup shows a red bar, and sharing clears it unless the file d
   await expect(page.getByText('Backed up', { exact: true })).toBeVisible();
   await expect(page.getByText('Did the file save?')).toHaveCount(0);
   await expect(bar(page)).toHaveCount(0);
-  await page.getByRole('button', { name: 'It didn’t save' }).click();
-  await expect(page.getByText('There is no backup yet.')).toBeVisible();
-  await page.getByRole('button', { name: 'Back up now', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'It didn’t save' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Back up again' }).click();
   await page.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Backup: backed-up' })).toBeVisible();
 });
@@ -70,7 +69,6 @@ test('the daily reminder stays open to show that it backed up', async ({ page })
   await comeBackLater(page);
   await page.getByRole('button', { name: 'Back up now', exact: true }).click();
   await expect(page.getByText('Backed up', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'It didn’t save' })).toBeVisible();
 });
 
 test('a cancelled share is not a backup, and a download still asks', async ({ page }) => {

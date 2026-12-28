@@ -41,7 +41,7 @@ export function SetupGuide({ onNewList, onDemo, onClose }: { onNewList(): void; 
     { title: 'Make your first list', isDone: lists.length > 0, body: <button className="main wide" onClick={onNewList}><Icon name="add" /> Make a list</button> },
     {
       title: 'Make a first backup',
-      isDone: backup.lastBackupAt !== null && making.stage !== 'shared',
+      isDone: backup.lastBackupAt !== null,
       body: <><p>Your lists are only on this device. A backup is a small file you keep somewhere safe.</p><MakeBackup {...making} isDisabled={lists.length === 0} /></>,
     },
   ];

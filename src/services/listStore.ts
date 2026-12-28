@@ -1,4 +1,4 @@
-import { NewerLists, NEVER_CHANGED, recordBackup, recordChange, snoozeReminder, takeBackBackup, type BackupRecord, type TaskList } from '../domain';
+import { NewerLists, NEVER_CHANGED, recordBackup, recordChange, snoozeReminder, type TaskList } from '../domain';
 import { ChangedElsewhere, type Book, type BookName, type ListRepository } from '../storage';
 import { createStore, type Store } from './store';
 
@@ -20,8 +20,6 @@ export interface ListStore {
   undo(): void;
   redo(): void;
   markBackedUp(madeAt: number): void;
-  /** The last backup wasn't saved after all, so return to the record `before` it. */
-  takeBackBackup(before: BackupRecord): void;
   snoozeBackup(): void;
   dismissTrouble(): void;
   /** Settles once everything so far is saved, or has failed and said so. */
@@ -100,10 +98,6 @@ export function createListStore(repository: ListRepository, now: () => number = 
     redo: () => step(future, past),
     markBackedUp(madeAt) {
       show({ backup: recordBackup(state.get().backup, madeAt, now()) });
-      save();
-    },
-    takeBackBackup(before) {
-      show({ backup: takeBackBackup(state.get().backup, before) });
       save();
     },
     snoozeBackup() {
