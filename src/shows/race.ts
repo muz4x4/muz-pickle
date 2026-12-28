@@ -2,11 +2,11 @@ import {
   CanvasTexture, Color, Group, Mesh, MeshBasicMaterial, MirroredRepeatWrapping, PlaneGeometry, ShadowMaterial, type Scene,
 } from 'three';
 import type { RacerId } from '../domain';
-import { makeNumber } from './cutout';
 import { makeFinish } from './finish';
 import { makeFilm } from './film';
 import { drawnTexture, texture, texturesReady } from './materials';
 import { between, clamp, ease, mix, progress, shuffled } from './maths';
+import { makeNumber } from './number';
 import { FINISH, planRace, whereAt } from './racePlan';
 import { RACERS } from './racers';
 import { addLamp, openStage } from './scene';
@@ -43,6 +43,7 @@ function addYard(scene: Scene): void {
     scene.add(flat);
   }
   lawn.renderOrder = -2;
+  shade.renderOrder = -1;
   scene.add(garden);
 }
 

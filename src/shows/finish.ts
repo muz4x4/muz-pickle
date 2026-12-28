@@ -12,6 +12,7 @@ export function makeFinish(): Group {
     }
   });
   const line = new Mesh(new PlaneGeometry(0.34, DEEP), new MeshBasicMaterial({ map: chequers, transparent: true, toneMapped: false, depthWrite: false }));
+  line.renderOrder = -2;
   line.rotation.x = -Math.PI / 2;
   line.position.y = 0.002;
   const words = drawnTexture(1024, 128, (pen) => {

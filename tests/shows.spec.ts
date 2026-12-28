@@ -6,6 +6,21 @@ test.use({ viewport: { width: 320, height: 560 } });
 test.describe.configure({ timeout: 90_000 });
 test.skip(({ browserName }) => browserName !== 'chromium', 'The test version of Safari has no 3D here');
 
+test('the race opens with every animal in it', async ({ page }) => {
+  const problems: string[] = [];
+  page.on('pageerror', (error) => problems.push(error.message));
+  page.on('response', (response) => { if (!response.ok()) problems.push(response.url()); });
+  await page.goto('');
+  await page.getByRole('button', { name: 'Try the demo' }).click();
+  await page.getByText('Kitchen').first().click();
+  await page.getByRole('button', { name: /Change picker/ }).click();
+  await page.getByRole('button', { name: 'Animal race' }).click();
+  await page.getByRole('button', { name: 'A mix of them' }).click();
+  await page.getByRole('button', { name: 'Start the race' }).click();
+  await expect(page.locator('.stage canvas')).toBeVisible({ timeout: 25_000 });
+  expect(problems).toEqual([]);
+});
+
 for (const [name, start] of [['Snow globe', 'Shake the globe'], ['Champagne tower', 'Bump the table'], ['Dice in a cup', 'Shake the cup'], ['Number balls', 'Start the machine'], ['Pick a card', 'Shuffle the cards'], ['Chocolate wheel', 'Spin the wheel'], ['Marbles in a bag', 'Shake the bag'], ['Bowling', 'Bowl the ball'], ['Draw straws', 'Draw the straws'], ['Last bird in the tree', 'Shake the tree']] as const) {
   test(`${name} draws, and gives a winner`, async ({ page }) => {
     const problems: string[] = [];

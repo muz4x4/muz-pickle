@@ -47,7 +47,7 @@ export async function makeFilm(name: FilmName, width: number): Promise<Film> {
   const height = (width * up * columns) / (across * rows);
   map.repeat.set(1 / columns, 1 / rows);
   // The film has its own light in it, so the scene's lamps only cast its shadow.
-  const mesh = new Mesh(new PlaneGeometry(width, height), new MeshBasicMaterial({ map, transparent: true, alphaTest: 0.04, side: DoubleSide, toneMapped: false }));
+  const mesh = new Mesh(new PlaneGeometry(width, height), new MeshBasicMaterial({ map, transparent: true, alphaTest: 0.04, depthWrite: false, side: DoubleSide, toneMapped: false }));
   mesh.geometry.translate(0, height * (0.5 - below), 0);
   mesh.castShadow = true;
   mesh.customDepthMaterial = new MeshDepthMaterial({ depthPacking: RGBADepthPacking, map, alphaTest: 0.5 });
