@@ -111,7 +111,7 @@ export function makeTable(): Group {
   const rim = new Mesh(new TorusGeometry(TRAY + 0.13, 0.17, 24, 120), leather('#4a2413', [26, 2]));
   const table = new Mesh(
     new CircleGeometry(30, 64),
-    new MeshStandardMaterial({ map: texture('dark', [9, 9]), normalMap: texture('dark-n', [9, 9], { isColour: false }), color: '#d9c3b0', roughness: 0.38 }),
+    new MeshStandardMaterial({ map: texture('dark', [9, 9]), normalMap: texture('dark-n', [9, 9], { isColour: false }), roughness: 0.6 }),
   );
   table.position.z = -0.06;
   const group = new Group().add(base, rim, table);

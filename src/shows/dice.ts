@@ -1,4 +1,4 @@
-import { HemisphereLight, Quaternion, Vector3 } from 'three';
+import { Quaternion, Vector3 } from 'three';
 import { CUP, dieMaker, makeCup, makeSlate, makeTable, SLATE } from './diceParts';
 import { planRolls } from './dicePlan';
 import { rollDice } from './diceRoll';
@@ -28,11 +28,10 @@ const anyOf = (name: string) => `${name}${1 + Math.floor(between(0, 3))}`;
 
 /** Dice shaken in a cup and tipped out. They add up to the number of the winner, sometimes after a total that is too big. */
 export const makeDice: MakeShow = async (items, chosen) => {
-  const stage = await openStage({ light: 'room', exposure: 1.15, behind: 0.16, blur: 0.3, turn: 2.2, view: [5.1, 5.2] });
+  const stage = await openStage({ light: 'room', exposure: 0.95, behind: 0.16, blur: 0.3, turn: 2.2, view: [5.1, 5.2] });
   const { scene } = stage;
-  scene.environmentIntensity = 1.5;
-  addLamp(scene, '#ffeed8', 2.6, [-3.5, 8, 4], 4);
-  scene.add(new HemisphereLight('#fff3e2', '#7a5a48', 1.5));
+  scene.environmentIntensity = 0.65;
+  addLamp(scene, '#ffeed8', 2.4, [-3.5, 8, 4], 4);
   const cup = makeCup();
   const { slate, write } = makeSlate();
   slate.position.set(0.66, SLATE.height / 2 + 0.05, -2.75);
