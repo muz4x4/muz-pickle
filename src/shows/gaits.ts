@@ -1,5 +1,6 @@
 import type { RacerId } from '../domain';
 import type { Bend } from './cutout';
+import type { FilmName } from './film';
 import { clamp } from './maths';
 
 const { sin, cos, max, abs, PI } = Math;
@@ -50,9 +51,11 @@ export interface Racer {
   number: readonly [u: number, v: number, size: number];
   stepsPerMetre: number;
   isFlat?: boolean;
+  /** A film of it running, used in place of a bent photo. */
+  film?: FilmName;
   /** What it calls out when it wins. */
   voice?: string;
-  gait(beat: number): Bend;
+  gait?(beat: number): Bend;
 }
 
 export const RACERS = {
@@ -66,14 +69,8 @@ export const RACERS = {
     },
   },
   toad: { voice: 'toad', width: 0.85, number: [0.4, 0.55, 0.27], stepsPerMetre: 0.75, gait: (beat) => hop(beat, 0.5, 0.35) },
-  rabbit: {
-    width: 0.95, number: [0.36, 0.5, 0.25], stepsPerMetre: 0.7,
-    gait: (beat) => add(gallop(beat, 0.28, 0.1, 0.16), step([[0.3, 0], [0.42, 0.06], [0.58, 0.5], [0.7, 0.56]], 0.42, 0.16, 0.05, beat)),
-  },
-  dog: {
-    voice: 'dog', width: 1.35, number: [0.42, 0.68, 0.27], stepsPerMetre: 0.55,
-    gait: (beat) => add(gallop(beat, 0.2, 0.13, 0.12), step([[0.28, 0], [0.38, 0.08], [0.52, 0.5]], 0.55, 0.13, 0.05, beat)),
-  },
+  rabbit: { film: 'rabbit', width: 1.3, number: [0.5, 0.42, 0.22], stepsPerMetre: 0.62 },
+  dog: { film: 'dog', voice: 'dog', width: 2, number: [0.42, 0.56, 0.24], stepsPerMetre: 0.62 },
   cat: {
     voice: 'cat', width: 1.15, number: [0.3, 0.68, 0.26], stepsPerMetre: 0.9,
     gait: (beat) => add(sway(beat, 0.03), step([[0.09, 0], [0.24, 0.5], [0.5, 0.25], [0.84, 0.75]], 0.52, 0.085, 0.07, beat)),

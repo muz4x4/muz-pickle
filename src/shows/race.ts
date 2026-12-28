@@ -2,18 +2,19 @@ import {
   CanvasTexture, Color, Group, Mesh, MeshBasicMaterial, MirroredRepeatWrapping, PlaneGeometry, ShadowMaterial, type Scene,
 } from 'three';
 import type { RacerId } from '../domain';
-import { makeCutout, makeNumber } from './cutout';
+import { makeCutout, makeNumber, type Bend } from './cutout';
 import { makeFinish } from './finish';
+import { makeFilm } from './film';
 import { RACERS, type Racer } from './gaits';
 import { drawnTexture, texture, texturesReady } from './materials';
 import { between, clamp, ease, mix, progress, shuffled } from './maths';
-import { runTimes, whereAt } from './racePlan';
+import { FINISH, planRace, whereAt } from './racePlan';
 import { addLamp, openStage } from './scene';
 import type { MakeShow } from './show';
 import { loadSounds, playSound } from './sound';
 
 const START = 1.6;
-const LENGTH = 24;
+const LENGTH = 30;
 const YARD_WIDTH = 38;
 const BACK = -5.6;
 
@@ -45,6 +46,20 @@ function addYard(scene: Scene): void {
   scene.add(garden);
 }
 
+/** An animal to race. `move` shows it `steps` steps along, and says how far the point `u`, `v` on it has moved. */
+async function makeRacer(kind: RacerId, { film, gait, width }: Racer) {
+  if (film) {
+    const { mesh, height, frames, show } = await makeFilm(film, width);
+    return { mesh, height, move: (steps: number): readonly [number, number] => { show((steps % 1) * frames); return [0, 0]; } };
+  }
+  const { mesh, height, bend } = await makeCutout(kind, width);
+  return { mesh, height, move: (steps: number, u: number, v: number) => {
+    const by: Bend = gait?.(steps * Math.PI * 2) ?? (() => [0, 0]);
+    bend(by);
+    return by(u, v);
+  } };
+}
+
 /** The animal race. The chosen item's animal is first over the line. */
 export const makeRace: MakeShow = async (items, chosen, { racers }) => {
   const stage = await openStage({ light: 'hall', exposure: 1, behind: 0, blur: 0, turn: 0, view: [3.3, 3.4] });
@@ -62,7 +77,7 @@ export const makeRace: MakeShow = async (items, chosen, { racers }) => {
   const runners = await Promise.all(items.map(async (item, index) => {
     const kind = racers === 'mix' ? (mixed[index % mixed.length] ?? 'dog') : racers;
     const racer: Racer = RACERS[kind];
-    const { mesh, height, bend } = await makeCutout(kind, racer.width);
+    const { mesh, height, move } = await makeRacer(kind, racer);
     const [u, v, size] = racer.number;
     const number = makeNumber(item, size);
     mesh.add(number);
@@ -73,19 +88,17 @@ export const makeRace: MakeShow = async (items, chosen, { racers }) => {
     scene.add(place);
     const start = between(0, 9);
     const pose = (metres: number) => {
-      const by = racer.gait(start + metres * racer.stepsPerMetre * Math.PI * 2);
-      bend(by);
-      const [right, up] = by(u, v);
+      const [right, up] = move(start + metres * racer.stepsPerMetre, u, v);
       number.position.set((u + right - 0.5) * racer.width, (v + up) * height, 0.012);
       place.position.x = metres;
     };
     return { place, pose, voice: racer.voice, height: racer.isFlat ? height * 0.5 : height };
   }));
-  const plan = runTimes(items.length, chosen);
+  const plan = planRace(items.length, chosen, LENGTH);
   const winner = runners[chosen];
   if (!winner) throw new Error('The chosen item is not in the show');
   const lamp = addLamp(scene, '#ffffff', 2, [2, 9, 5], 7);
-  const crossed = START + (plan[chosen]?.seconds ?? 0);
+  const crossed = START + FINISH;
 
   await Promise.all([loadSounds(['popper', 'applause', 'gallop', ...(winner.voice ? [winner.voice] : [])]), texturesReady()]);
   let hasStarted = false;
@@ -107,7 +120,7 @@ export const makeRace: MakeShow = async (items, chosen, { racers }) => {
         hasCalled = true;
         void playSound(winner.voice);
       }
-      const at = plan.map((run) => whereAt(run, Math.max(0, time - START), LENGTH));
+      const at = plan.map((run) => whereAt(run, Math.max(0, time - START)));
       runners.forEach(({ pose }, index) => pose(at[index] ?? 0));
       const front = Math.max(...at);
       const middle = at.reduce((sum, x) => sum + x, 0) / at.length;
