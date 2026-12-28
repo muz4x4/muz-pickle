@@ -81,7 +81,7 @@ function winging(time: number, leaves: number, beat: number, wings: Wings): Flyi
   if (time < leaves - CROUCH) {
     // It dips as it takes its weight, and then looks round.
     const round = (time + beat) % 4.6;
-    const looking = (look(round, 0.9, 2.4)) * clamp(time * 2) * clamp((leaves - CROUCH - time) * 4);
+    const looking = look(round, 0.9, 2.4) * clamp(time * 2) * clamp((leaves - CROUCH - time) * 4);
     return { ...still, frame: mix(wings.looks - 0.01, 0, looking), up: -0.035 * Math.sin(clamp(time / 0.35) * Math.PI) + Math.sin((time + beat) * 2.6) * 0.003 };
   }
   const gone = time - leaves;
