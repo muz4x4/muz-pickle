@@ -15,15 +15,17 @@ export interface Pick {
 export function makePick(list: TaskList, last: PickerId | null): Pick {
   const pool = itemsToPickFrom(list);
   const winner = pickOne(pool);
+  const picker = list.picker === 'surprise' ? pickOne(PICKER_IDS.filter((id) => id !== last)) : list.picker;
   return {
     listId: list.id,
     winner,
     racers: list.racers,
     chosen: pool.indexOf(winner),
-    picker: list.picker === 'surprise' ? pickOne(PICKER_IDS.filter((id) => id !== last)) : list.picker,
-    items: pool.map((item) => {
+    picker,
+    items: pool.map((item, place) => {
       const index = list.items.indexOf(item);
-      return { text: item.text, number: index + 1, colour: itemColour(index) };
+      // Dice need numbers with no gaps, or they could add up to something already done.
+      return { text: item.text, number: (picker === 'dice' ? place : index) + 1, colour: itemColour(index) };
     }),
   };
 }

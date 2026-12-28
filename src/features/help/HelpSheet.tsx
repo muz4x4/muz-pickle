@@ -21,6 +21,7 @@ const TEXT: Record<Exclude<Section, 'Credits'>, readonly string[]> = {
   Pickers: [
     'Change picker chooses how a list picks. Surprise me uses a different one each time.',
     'For the animal race, choose one kind of animal or a mix. The numbers match your list.',
+    'The dice add up to the number beside the winner. There is one die for every six things left to do, and a total that is too big is rolled again.',
     'Tap the big button to start, or turn on shaking and shake the phone.',
     'An iPhone’s silent switch turns the sound off, and so does the speaker button.',
   ],

@@ -1,9 +1,12 @@
 import { expect, test } from '@playwright/test';
 
 /** Drawing in 3D is slow without a graphics chip, so this checks only that each show opens and draws. */
+// GitHub's computers draw 3D without a graphics chip, so draw fewer dots and allow longer.
+test.use({ deviceScaleFactor: 1, viewport: { width: 320, height: 560 } });
+test.describe.configure({ timeout: 90_000 });
 test.skip(({ browserName }) => browserName !== 'chromium', 'The test version of Safari has no 3D here');
 
-for (const [name, start] of [['Snow globe', 'Shake the globe'], ['Champagne tower', 'Bump the table'], ['Last bird in the tree', 'Shake the tree']] as const) {
+for (const [name, start] of [['Snow globe', 'Shake the globe'], ['Champagne tower', 'Bump the table'], ['Dice in a cup', 'Shake the cup'], ['Last bird in the tree', 'Shake the tree']] as const) {
   test(`${name} draws, and gives a winner`, async ({ page }) => {
     const problems: string[] = [];
     page.on('pageerror', (error) => problems.push(error.message));
