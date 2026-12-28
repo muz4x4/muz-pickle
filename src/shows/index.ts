@@ -11,6 +11,7 @@ export const loadShow: Record<PickerId, () => Promise<MakeShow>> = {
   globe: () => import('./globe').then((show) => show.makeGlobe),
   race: () => import('./race').then((show) => show.makeRace),
   tower: () => import('./tower').then((show) => show.makeTower),
+  wheel: () => import('./wheel').then((show) => show.makeChocolateWheel),
 };
 
 /** The one canvas that every show draws on. */

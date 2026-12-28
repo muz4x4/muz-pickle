@@ -1,9 +1,10 @@
 import { Body, Box, ContactMaterial, Cylinder, Material, Plane, SAPBroadphase, Vec3, World } from 'cannon-es';
-import { Mesh, MeshStandardMaterial, PlaneGeometry, Vector3 } from 'three';
+import { Vector3 } from 'three';
 import { makeFooty } from './footy';
 import { makeLiquid } from './liquid';
-import { texture, texturesReady } from './materials';
+import { texturesReady } from './materials';
 import { between, clamp, ease, mix, progress, shuffled } from './maths';
+import { makeParquet } from './parquet';
 import { addLamp, openStage } from './scene';
 import type { MakeShow } from './show';
 import { makeSlivers } from './slivers';
@@ -66,11 +67,8 @@ export const makeTower: MakeShow = async (items, chosen) => {
   const { scene } = stage;
   scene.environmentIntensity = 0.75;
   addLamp(scene, '#ffe9c9', 2.4, [-4, 11, 6], Math.max(6, widest));
-  const parquet = new Mesh(new PlaneGeometry(60, 40), new MeshStandardMaterial({ map: texture('floor', [12, 8]), color: '#8a6f5c', roughness: 0.3 }));
-  parquet.rotation.x = -Math.PI / 2;
-  parquet.receiveShadow = true;
   const cloth = makeTablecloth(long, DEEP);
-  scene.add(parquet, cloth);
+  scene.add(makeParquet(), cloth);
 
   const isOverTable = ({ x, z }: { x: number; z: number }) => Math.abs(x) < long / 2 && Math.abs(z) < DEEP / 2;
   const restingHeight = (point: { x: number; y: number; z: number }) => (isOverTable(point) && point.y > TABLE_TOP - 0.3 ? TABLE_TOP : 0);
