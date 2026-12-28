@@ -39,7 +39,8 @@ const TEXT: Record<Exclude<Section, 'Credits'>, readonly string[]> = {
 const CREDITS = [
   'Sounds, all free for public use (CC0): Kenney, OpenGameArt and Freesound contributors, collected in game-sound-effects.',
   'Room lighting, surfaces and the back yard (CC0): Poly Haven.',
-  'Animal and bird photos: their photographers, listed below (CC BY 2.0).',
+  'Film of animals and birds: Pixabay and Pexels, each under its own free licence. The galah and cockatoo are a filmed corella, recoloured.',
+  'Animal photos: their photographers, listed below (CC BY 2.0).',
   'Software (MIT licence): React, three.js and cannon-es. idb is under the ISC licence.',
 ] as const;
 
@@ -55,7 +56,7 @@ export function HelpSheet({ onTerms, onClose }: { onTerms(): void; onClose(): vo
         </section>
       ))}
       <p>© 2026 Muz. Free to use at your own risk.</p>
-      <TextFile name="photo-credits.txt" title="Animal and bird photos" />
+      <TextFile name="photo-credits.txt" title="Animal photos" />
       <TextFile name="licences.txt" title="Software licences" />
       <button className="plain wide" onClick={onTerms}><Icon name="page" /> Terms of use</button>
       <div className="help-ways">

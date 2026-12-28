@@ -10,7 +10,7 @@
 | winner | The item chosen. It is decided fairly before the show starts |
 | show | The 3D scene that acts out a pick |
 | racer | A kind of animal in the race. `mix` means several kinds |
-| cut-out | A photo of an animal with its background removed, bent on a mesh to make it move |
+| film | Every step of an animal's or a bird's movement, with the background cut away, in rows on one picture in `public/film/` |
 | book | Everything saved for the real lists, or for the demo. The two never mix |
 | backup | One dated file holding the real lists |
 | trouble | A fault that must be shown to the user, such as a failed save |

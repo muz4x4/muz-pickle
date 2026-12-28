@@ -2,18 +2,19 @@ import {
   CanvasTexture, Color, Group, Mesh, MeshBasicMaterial, MirroredRepeatWrapping, PlaneGeometry, ShadowMaterial, type Scene,
 } from 'three';
 import type { RacerId } from '../domain';
-import { makeCutout, makeNumber } from './cutout';
 import { makeFinish } from './finish';
-import { RACERS, type Racer } from './gaits';
+import { makeFilm } from './film';
 import { drawnTexture, texture, texturesReady } from './materials';
 import { between, clamp, ease, mix, progress, shuffled } from './maths';
-import { runTimes, whereAt } from './racePlan';
+import { makeNumber } from './number';
+import { FINISH, planRace, whereAt } from './racePlan';
+import { RACERS } from './racers';
 import { addLamp, openStage } from './scene';
 import type { MakeShow } from './show';
 import { loadSounds, playSound } from './sound';
 
 const START = 1.6;
-const LENGTH = 24;
+const LENGTH = 30;
 const YARD_WIDTH = 38;
 const BACK = -5.6;
 
@@ -42,7 +43,14 @@ function addYard(scene: Scene): void {
     scene.add(flat);
   }
   lawn.renderOrder = -2;
+  shade.renderOrder = -1;
   scene.add(garden);
+}
+
+/** A leap starts from a crouch: how high the animal is, and how far through its step it has got, `part` of the way through. */
+function leapAt(part: number): readonly [up: number, along: number] {
+  const air = progress(part, 0.23, 0.9);
+  return [Math.sin(air ** 0.8 * Math.PI), air];
 }
 
 /** The animal race. The chosen item's animal is first over the line. */
@@ -61,31 +69,34 @@ export const makeRace: MakeShow = async (items, chosen, { racers }) => {
   const mixed = shuffled(kinds);
   const runners = await Promise.all(items.map(async (item, index) => {
     const kind = racers === 'mix' ? (mixed[index % mixed.length] ?? 'dog') : racers;
-    const racer: Racer = RACERS[kind];
-    const { mesh, height, bend } = await makeCutout(kind, racer.width);
-    const [u, v, size] = racer.number;
+    const { width, number: [u, v, size], stepsPerMetre, isFlat, leap, voice } = RACERS[kind];
+    const { mesh, height, walk } = await makeFilm(kind, width);
     const number = makeNumber(item, size);
+    number.position.set((u - 0.5) * width, v * height, 0.012);
     mesh.add(number);
     const lane = ((lanes[index] ?? 0) - (items.length - 1) / 2) * gap;
     const place = new Group().add(mesh);
     place.position.z = lane;
-    if (racer.isFlat) mesh.rotation.x = -1.05;
+    if (isFlat) mesh.rotation.x = -1.05;
     scene.add(place);
     const start = between(0, 9);
     const pose = (metres: number) => {
-      const by = racer.gait(start + metres * racer.stepsPerMetre * Math.PI * 2);
-      bend(by);
-      const [right, up] = by(u, v);
-      number.position.set((u + right - 0.5) * racer.width, (v + up) * height, 0.012);
+      const steps = start + metres * stepsPerMetre;
+      walk(steps);
       place.position.x = metres;
+      if (!leap) return;
+      const [up, along] = leapAt(steps % 1);
+      place.position.y = up * leap;
+      // Level with its place in the race again by the finish, so that the order there is the true one.
+      place.position.x += ((along - (steps % 1)) / stepsPerMetre) * clamp((LENGTH - metres) / 3);
     };
-    return { place, pose, voice: racer.voice, height: racer.isFlat ? height * 0.5 : height };
+    return { place, pose, voice, height: isFlat ? height * 0.5 : height };
   }));
-  const plan = runTimes(items.length, chosen);
+  const plan = planRace(items.length, chosen, LENGTH);
   const winner = runners[chosen];
   if (!winner) throw new Error('The chosen item is not in the show');
   const lamp = addLamp(scene, '#ffffff', 2, [2, 9, 5], 7);
-  const crossed = START + (plan[chosen]?.seconds ?? 0);
+  const crossed = START + FINISH;
 
   await Promise.all([loadSounds(['popper', 'applause', 'gallop', ...(winner.voice ? [winner.voice] : [])]), texturesReady()]);
   let hasStarted = false;
@@ -107,7 +118,7 @@ export const makeRace: MakeShow = async (items, chosen, { racers }) => {
         hasCalled = true;
         void playSound(winner.voice);
       }
-      const at = plan.map((run) => whereAt(run, Math.max(0, time - START), LENGTH));
+      const at = plan.map((run) => whereAt(run, Math.max(0, time - START)));
       runners.forEach(({ pose }, index) => pose(at[index] ?? 0));
       const front = Math.max(...at);
       const middle = at.reduce((sum, x) => sum + x, 0) / at.length;

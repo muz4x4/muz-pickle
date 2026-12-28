@@ -1,5 +1,8 @@
 # What changed
 
+## 0.4.0
+All ten race animals now really step, run or leap, from film or from jointed photos. The lead keeps changing, with bursts and slow patches, so the winner is hard to guess. In the tree picker, corellas, galahs and cockatoos fly in, land, look about and take off on real film. The kookaburra, magpie and lorikeet are left out until good film of them turns up.
+
 ## 0.3.4
 The It didn’t save button no longer shows after sharing a backup. If the file didn’t save, tap Back up again.
 
