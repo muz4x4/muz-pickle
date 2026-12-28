@@ -24,6 +24,7 @@ const REELS = {
   toad: { columns: 5, rows: 5, frames: 24, below: 0.32 },
   cockroach: { columns: 4, rows: 4, frames: 16 },
   lorikeet: { columns: 3, rows: 3, frames: 9 },
+  magpie: { columns: 5, rows: 4, frames: 18 },
   corella: { columns: 6, rows: 5, frames: 29 },
   galah: { columns: 6, rows: 5, frames: 29 },
   cockatoo: { columns: 6, rows: 5, frames: 29 },

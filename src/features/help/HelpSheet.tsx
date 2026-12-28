@@ -39,7 +39,7 @@ const TEXT: Record<Exclude<Section, 'Credits'>, readonly string[]> = {
 const CREDITS = [
   'Sounds, all free for public use (CC0): Kenney, OpenGameArt and Freesound contributors, collected in game-sound-effects.',
   'Room lighting, surfaces and the back yard (CC0): Poly Haven.',
-  'Film of animals and birds: Pixabay and Pexels, each under its own free licence. The galah and cockatoo are a filmed corella, recoloured. The flying kookaburra is a filmed kingfisher, recoloured, with a real kookaburra’s head and tail. The lorikeet’s belly is recoloured in flight.',
+  'Film of animals and birds: Pixabay and Pexels, each under its own free licence. The galah and cockatoo are a filmed corella, recoloured. The flying kookaburra and magpie are a filmed kingfisher, recoloured, with the real bird’s head and tail. The lorikeet’s belly is recoloured in flight.',
   'Animal photos: their photographers, listed below (CC BY 2.0).',
   'Software (MIT licence): React, three.js and cannon-es. idb is under the ISC licence.',
 ] as const;
