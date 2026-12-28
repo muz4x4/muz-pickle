@@ -26,6 +26,7 @@ const REELS = {
   corella: { columns: 6, rows: 5, frames: 29 },
   galah: { columns: 6, rows: 5, frames: 29 },
   cockatoo: { columns: 6, rows: 5, frames: 29 },
+  kookaburra: { columns: 5, rows: 4, frames: 16 },
 } satisfies Record<string, Reel>;
 
 export type FilmName = keyof typeof REELS;

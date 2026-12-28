@@ -1,6 +1,6 @@
 import { Color, Group, Mesh, MeshBasicMaterial, PlaneGeometry } from 'three';
 import { makeFilm } from './film';
-import { ARRIVING, flyingAt, LEAVING } from './flight';
+import { ARRIVING, flyingAt, LEAVING, type Wings } from './flight';
 import { makeGumTree } from './gumTree';
 import { texture, texturesReady } from './materials';
 import { between, ease, mix, progress, shuffled } from './maths';
@@ -9,12 +9,25 @@ import { addLamp, openStage } from './scene';
 import type { MakeShow } from './show';
 import { loadSounds, playSound } from './sound';
 
-const KINDS = ['corella', 'galah', 'cockatoo'] as const;
-/** How wide the film is, in metres. A perched bird is about a quarter of that. */
-const WIDTH = 2.3;
-/** Where its feet are in the film, as parts of its width and height, and where its number goes from there, in metres. */
-const FEET = [0.6, 0.158] as const;
-const CHEST = [-0.1, 0.2] as const;
+interface Bird {
+  /** How wide the film is, in metres. */
+  width: number;
+  /** Where its feet are in the film, as parts of its width and height, and where its number goes from there, in metres. */
+  feet: readonly [number, number];
+  chest: readonly [number, number];
+  /** Only for a film in two parts. The others follow the corella's. */
+  wings?: Wings;
+}
+
+/** The galah and the cockatoo are the corella's film in other colours. */
+const CORELLA: Bird = { width: 2.3, feet: [0.6, 0.158], chest: [-0.1, 0.2] };
+const BIRDS = {
+  corella: CORELLA,
+  galah: CORELLA,
+  cockatoo: CORELLA,
+  kookaburra: { width: 1.4, feet: [0.607, 0.225], chest: [0.02, 0.18], wings: { looks: 5, beat: 11 } },
+} satisfies Record<string, Bird>;
+const KINDS = Object.keys(BIRDS) as (keyof typeof BIRDS)[];
 const TALL = 0.6;
 
 const LAST_LANDED = 3;
@@ -45,8 +58,10 @@ export const makeBirds: MakeShow = async (items, chosen) => {
   const kinds = shuffled(KINDS);
   const leaveOrder = shuffled(items.map((_, index) => index).filter((index) => index !== chosen));
   const birds = await Promise.all(items.map(async (item, index) => {
-    const film = await makeFilm(kinds[index % kinds.length] ?? 'corella', WIDTH);
-    film.mesh.geometry.translate((0.5 - FEET[0]) * WIDTH, -FEET[1] * film.height, 0);
+    const kind = kinds[index % kinds.length] ?? 'corella';
+    const { width, feet, chest, wings }: Bird = BIRDS[kind];
+    const film = await makeFilm(kind, width);
+    film.mesh.geometry.translate((0.5 - feet[0]) * width, -feet[1] * film.height, 0);
     const number = makeNumber(item, 0.2);
     number.position.z = 0.03;
     const row = Math.floor(index / columns);
@@ -59,7 +74,7 @@ export const makeBirds: MakeShow = async (items, chosen) => {
     const order = leaveOrder.indexOf(index);
     // Quick at first, then slower, so that the last few hold everybody up.
     const leaves = index === chosen ? SECONDS * 2 : SHAKEN_UNTIL + (LAST_LEAVES - SHAKEN_UNTIL) * ((order + 1) / leaveOrder.length) ** 1.35;
-    return { film, number, place, home, leaves, lands: between(ARRIVING + 0.1, LAST_LANDED), facing: Math.random() < 0.5 ? 1 : -1, beat: between(0, 9), hasLeft: false };
+    return { film, number, place, home, chest, wings, leaves, lands: between(ARRIVING + 0.1, LAST_LANDED), facing: Math.random() < 0.5 ? 1 : -1, beat: between(0, 9), hasLeft: false };
   }));
   const winner = birds[chosen];
   if (!winner) throw new Error('The chosen item is not in the show');
@@ -83,17 +98,17 @@ export const makeBirds: MakeShow = async (items, chosen) => {
       tree.group.rotation.z = Math.sin(time * 21) * 0.008 * shake;
       tree.sway(time, shake);
       for (const one of birds) {
-        const { film, number, place, home, leaves, lands, facing, beat } = one;
+        const { film, number, place, home, chest, wings, leaves, lands, facing, beat } = one;
         place.visible = time > lands - ARRIVING && time < leaves + LEAVING;
         if (!place.visible) continue;
-        const { frame, right, up, turn } = flyingAt(time - lands, leaves - lands, beat);
+        const { frame, right, up, turn } = flyingAt(time - lands, leaves - lands, beat, wings);
         film.show(frame);
         film.mesh.scale.x = facing;
         const jolt = time < leaves ? shake : 0;
         place.position.set(home.x + right * facing, home.y + up + Math.abs(Math.sin(time * 21 + beat)) * 0.05 * jolt, home.z);
         film.mesh.rotation.z = facing * turn;
         place.rotation.z = Math.sin(time * 19 + beat) * 0.07 * jolt;
-        const [x, y] = [CHEST[0] * Math.cos(turn) - CHEST[1] * Math.sin(turn), CHEST[0] * Math.sin(turn) + CHEST[1] * Math.cos(turn)];
+        const [x, y] = [chest[0] * Math.cos(turn) - chest[1] * Math.sin(turn), chest[0] * Math.sin(turn) + chest[1] * Math.cos(turn)];
         number.position.setX(facing * x).setY(y);
         if (!one.hasLeft && time > leaves + 0.3) {
           one.hasLeft = true;
