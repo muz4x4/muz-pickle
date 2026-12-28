@@ -17,6 +17,19 @@ async function makeList(page: Page, name: string, ...items: string[]): Promise<v
   }
 }
 
+/** What is really in the device's storage, not what the screen says. */
+const savedLists = (page: Page) => page.evaluate(() => new Promise<string>((resolve, reject) => {
+  const opening = indexedDB.open('muz-pickle');
+  opening.onerror = () => reject(opening.error);
+  opening.onsuccess = () => {
+    const reading = opening.result.transaction('books').objectStore('books').get('real');
+    reading.onsuccess = () => {
+      opening.result.close();
+      resolve(JSON.stringify(reading.result));
+    };
+  };
+}));
+
 test('picks something, ticks it off, and still knows after a reload', async ({ page }) => {
   await makeList(page, 'Chores', 'Sweep', 'Dust');
   await page.getByRole('button', { name: 'Pick for me' }).click();
@@ -25,7 +38,7 @@ test('picks something, ticks it off, and still knows after a reload', async ({ p
   expect(['Sweep', 'Dust']).toContain(winner);
   await page.getByRole('button', { name: 'Done already' }).click();
   await expect(page.getByText('Done (1)')).toBeVisible();
-  await page.reload();
+  await expect.poll(() => savedLists(page)).toContain('"done":true');
   await page.reload();
   await expect(page.getByText('1 of 2 to go')).toBeVisible();
   await page.getByText('Chores').first().click();

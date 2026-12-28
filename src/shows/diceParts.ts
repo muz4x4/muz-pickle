@@ -1,10 +1,10 @@
 import {
-  BoxGeometry, CanvasTexture, CircleGeometry, Group, LatheGeometry, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace, TorusGeometry, Vector2,
+  BoxGeometry, CanvasTexture, CircleGeometry, Group, LatheGeometry, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, SRGBColorSpace, TorusGeometry, Vector2,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { feltTexture, speckled } from './cloth';
 import { TRAY } from './diceRoll';
 import { drawnTexture, texture } from './materials';
-import { between } from './maths';
 
 const SIDE = 256;
 /** Where the spots of each value go, in thirds of the face. */
@@ -52,24 +52,8 @@ export function dieMaker(size: number): () => Mesh {
   };
 }
 
-function grain(width: number, height: number, base: string, dots: number, dark: string, light: string, repeat: readonly [number, number]) {
-  const map = drawnTexture(width, height, (pen) => {
-    pen.fillStyle = base;
-    pen.fillRect(0, 0, width, height);
-    for (let i = 0; i < dots; i++) {
-      pen.fillStyle = i % 2 ? dark : light;
-      pen.beginPath();
-      pen.ellipse(between(0, width), between(0, height), between(0.6, 3.4), between(0.5, 1.6), between(0, 3), 0, 7);
-      pen.fill();
-    }
-  });
-  map.wrapS = map.wrapT = RepeatWrapping;
-  map.repeat.set(...repeat);
-  return map;
-}
-
 function leather(base: string, repeat: readonly [number, number]) {
-  const map = grain(512, 512, base, 16000, 'rgba(20,8,2,.2)', 'rgba(255,205,150,.09)', repeat);
+  const map = speckled(512, { base, dark: 'rgba(20,8,2,.2)', light: 'rgba(255,205,150,.09)', count: 16000 }, repeat);
   return new MeshPhysicalMaterial({ map, bumpMap: map, bumpScale: 2.5, roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.45, side: 2 });
 }
 
@@ -83,7 +67,7 @@ export function makeCup(): Group {
   const outside = [[0, -half], [low - 0.05, -half], [low, -half + 0.05], [radius, half - 0.04], [radius + 0.025, half], [radius - 0.02, half + 0.03], [radius - 0.06, half]] as const;
   const inside = [[radius - 0.06, half], [low - 0.07, -half + 0.08], [0, -half + 0.08]] as const;
   const turned = (points: readonly (readonly [number, number])[]) => new LatheGeometry(points.map(([x, y]) => new Vector2(x, y)), 64);
-  const lining = grain(256, 256, '#6d1420', 9000, 'rgba(0,0,0,.2)', 'rgba(255,120,120,.12)', [6, 4]);
+  const lining = speckled(256, { base: '#6d1420', dark: 'rgba(0,0,0,.2)', light: 'rgba(255,120,120,.12)', count: 9000 }, [6, 4]);
   const cup = new Group().add(
     new Mesh(turned(outside), leather('#7a4322', [3, 2])),
     new Mesh(turned(inside), new MeshStandardMaterial({ map: lining, roughness: 1, side: 2 })),
@@ -106,7 +90,7 @@ export function makeCup(): Group {
 
 /** A round tray with a padded leather rim and green felt, on a wooden table. */
 export function makeTable(): Group {
-  const felt = grain(1024, 1024, '#1c6a43', 90000, 'rgba(0,30,12,.16)', 'rgba(170,255,205,.08)', [2, 2]);
+  const felt = feltTexture('#1c6a43', [2, 2]);
   const base = new Mesh(new CircleGeometry(TRAY + 0.05, 96), new MeshStandardMaterial({ map: felt, bumpMap: felt, bumpScale: 1.5, roughness: 1 }));
   const rim = new Mesh(new TorusGeometry(TRAY + 0.13, 0.17, 24, 120), leather('#4a2413', [26, 2]));
   const table = new Mesh(
