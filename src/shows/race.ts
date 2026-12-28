@@ -7,7 +7,7 @@ import { makeFilm } from './film';
 import { drawnTexture, texture, texturesReady } from './materials';
 import { between, clamp, ease, mix, progress, shuffled } from './maths';
 import { makeNumber } from './number';
-import { FINISH, planRace, whereAt } from './racePlan';
+import { FINISH, PACE, planRace, whereAt } from './racePlan';
 import { RACERS } from './racers';
 import { addLamp, openStage } from './scene';
 import type { MakeShow } from './show';
@@ -69,7 +69,11 @@ export const makeRace: MakeShow = async (items, chosen, { racers }) => {
   const mixed = shuffled(kinds);
   const runners = await Promise.all(items.map(async (item, index) => {
     const kind = racers === 'mix' ? (mixed[index % mixed.length] ?? 'dog') : racers;
-    const { width, number: [u, v, size], stepsPerMetre, isFlat, leap, voice } = RACERS[kind];
+    const { number: [u, v, size], isFlat, leap, voice } = RACERS[kind];
+    // No two are quite the same size, so that two of a kind don't step together. A bigger one takes longer steps.
+    const build = between(0.92, 1.08);
+    const width = RACERS[kind].width * build;
+    const stepsPerMetre = RACERS[kind].stepsPerMetre / build;
     const { mesh, height, walk } = await makeFilm(kind, width);
     const number = makeNumber(item, size);
     number.position.set((u - 0.5) * width, v * height, 0.012);
@@ -79,6 +83,7 @@ export const makeRace: MakeShow = async (items, chosen, { racers }) => {
     place.position.z = lane;
     if (isFlat) mesh.rotation.x = -1.05;
     scene.add(place);
+    // Each film starts at a random point in its step.
     const start = between(0, 9);
     const pose = (metres: number) => {
       const steps = start + metres * stepsPerMetre;
@@ -118,12 +123,11 @@ export const makeRace: MakeShow = async (items, chosen, { racers }) => {
         hasCalled = true;
         void playSound(winner.voice);
       }
-      const at = plan.map((run) => whereAt(run, Math.max(0, time - START)));
+      const raced = Math.max(0, time - START);
+      const at = plan.map((run) => whereAt(run, raced, LENGTH));
       runners.forEach(({ pose }, index) => pose(at[index] ?? 0));
-      const front = Math.max(...at);
-      const middle = at.reduce((sum, x) => sum + x, 0) / at.length;
       const near = ease(progress(time, crossed + 0.3, crossed + 1.6));
-      const x = mix(mix(front - 0.9, middle, 0.35) + 0.25 * clamp(time / 3), at[chosen] ?? 0, near);
+      const x = mix(whereAt(PACE, raced, LENGTH) + 0.25 * clamp(time / 3), at[chosen] ?? 0, near);
       lamp.position.x = x + 2;
       lamp.target.position.x = x;
       const steep = space.height > space.width ? 0.62 : 0.46;

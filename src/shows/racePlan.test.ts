@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { FINISH, planRace, whereAt } from './racePlan';
+import { FINISH, PACE, planRace, whereAt } from './racePlan';
 
 const LENGTH = 30;
 const races = Array.from({ length: 200 }, (_, race) => {
@@ -8,18 +8,18 @@ const races = Array.from({ length: 200 }, (_, race) => {
   return { chosen, plan: planRace(count, chosen, LENGTH) };
 });
 const leaderAt = (plan: ReturnType<typeof planRace>, time: number) => {
-  const at = plan.map((run) => whereAt(run, time));
+  const at = plan.map((run) => whereAt(run, time, LENGTH));
   return at.indexOf(Math.max(...at));
 };
 
 it('lets the chosen one cross the line first, and nobody goes backwards', () => {
   for (const { chosen, plan } of races) plan.forEach((run, index) => {
-    expect(whereAt(run, 0)).toBe(0);
+    expect(whereAt(run, 0, LENGTH)).toBe(0);
     for (let time = 0.1; time < FINISH; time += 0.1) {
-      expect(whereAt(run, time)).toBeLessThan(LENGTH);
-      expect(whereAt(run, time)).toBeGreaterThan(whereAt(run, time - 0.1));
+      expect(whereAt(run, time, LENGTH)).toBeLessThan(LENGTH);
+      expect(whereAt(run, time, LENGTH)).toBeGreaterThan(whereAt(run, time - 0.1, LENGTH));
     }
-    expect(whereAt(run, FINISH) >= LENGTH).toBe(index === chosen);
+    expect(whereAt(run, FINISH, LENGTH) >= LENGTH).toBe(index === chosen);
   });
 });
 
@@ -38,7 +38,31 @@ it('gives no hint of the winner until the end', () => {
 
 it('has real bursts and slow patches', () => {
   for (const { plan } of races) {
-    const speeds = plan.flatMap((run) => Array.from({ length: 100 }, (_, i) => (whereAt(run, 1 + i / 9) - whereAt(run, 0.9 + i / 9)) * 10));
+    const speeds = plan.flatMap((run) => Array.from({ length: 100 }, (_, i) => (whereAt(run, 1 + i / 9, LENGTH) - whereAt(run, 0.9 + i / 9, LENGTH)) * 10));
     expect(Math.max(...speeds)).toBeGreaterThan(Math.min(...speeds) * 2);
+  }
+});
+
+const speedsOf = (run: Parameters<typeof whereAt>[0]) => Array.from({ length: 110 }, (_, i) => (whereAt(run, 1 + i / 10, LENGTH) - whereAt(run, 0.9 + i / 10, LENGTH)) * 10);
+/** 1 when two runners always speed up and slow down together, and about 0 when they have nothing to do with each other. */
+function inStep(one: readonly number[], other: readonly number[]): number {
+  const middle = (values: readonly number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
+  const [a, b] = [middle(one), middle(other)];
+  const together = (left: readonly number[], x: number, right: readonly number[], y: number) => middle(left.map((value, i) => (value - x) * ((right[i] ?? 0) - y)));
+  return together(one, a, other, b) / Math.sqrt(together(one, a, one, a) * together(other, b, other, b));
+}
+
+it('never has the runners speeding up and slowing down together', () => {
+  const pairs = races.flatMap(({ plan }) => {
+    const speeds = plan.map(speedsOf);
+    return speeds.flatMap((one, index) => speeds.slice(index + 1).map((other) => inStep(one, other)));
+  });
+  expect(pairs.reduce((sum, pair) => sum + pair, 0) / pairs.length).toBeLessThan(0.1);
+  expect(pairs.filter((pair) => pair > 0.7).length / pairs.length).toBeLessThan(0.03);
+});
+
+it('keeps every runner close enough to the steady pace to stay on a phone’s screen', () => {
+  for (const { plan } of races) for (const run of plan) {
+    for (let time = 0; time < FINISH; time += 0.1) expect(Math.abs(whereAt(run, time, LENGTH) - whereAt(PACE, time, LENGTH))).toBeLessThan(1.31);
   }
 });

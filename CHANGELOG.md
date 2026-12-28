@@ -1,5 +1,8 @@
 # What changed
 
+## 0.4.1
+In the animal race, each animal now bursts and tires at its own random times, by its own amount, and no two are quite the same size.
+
 ## 0.4.0
 All ten race animals now really step, run or leap, from film or from jointed photos. The lead keeps changing, with bursts and slow patches, so the winner is hard to guess. In the tree picker, corellas, galahs and cockatoos fly in, land, look about and take off on real film. The kookaburra, magpie and lorikeet are left out until good film of them turns up.
 
