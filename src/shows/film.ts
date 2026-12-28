@@ -11,7 +11,12 @@ interface Reel {
 const REELS = {
   dog: { columns: 5, rows: 4, frames: 18 },
   rabbit: { columns: 5, rows: 4, frames: 20 },
+  cat: { columns: 5, rows: 4, frames: 20 },
+  lizard: { columns: 4, rows: 5, frames: 20 },
+  crab: { columns: 5, rows: 4, frames: 18 },
   corella: { columns: 6, rows: 5, frames: 29 },
+  galah: { columns: 6, rows: 5, frames: 29 },
+  cockatoo: { columns: 6, rows: 5, frames: 29 },
 } satisfies Record<string, Reel>;
 
 export type FilmName = keyof typeof REELS;
