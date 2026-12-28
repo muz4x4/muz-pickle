@@ -41,6 +41,11 @@ export function recordBackup(record: BackupRecord, madeAt: Timestamp, now: Times
   };
 }
 
+/** The file turned out not to be saved. Goes back to the record `before` it, keeping any change made since. */
+export function takeBackBackup(record: BackupRecord, before: BackupRecord): BackupRecord {
+  return { ...before, firstUnsavedChangeAt: before.firstUnsavedChangeAt ?? record.firstUnsavedChangeAt, lastChangeAt: record.lastChangeAt };
+}
+
 export function shouldRemind(record: BackupRecord, now: Timestamp): boolean {
   return backupStatus(record, now) === 'overdue' && now >= (record.remindAfter ?? 0);
 }

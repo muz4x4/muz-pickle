@@ -38,6 +38,7 @@ function Version({ onBackup }: { onBackup(): void }) {
 function BackupLight({ onBackup }: { onBackup(): void }) {
   const { name } = useLists();
   const { status } = useBackupStatus();
-  if (name === 'demo') return null;
+  // Once overdue, the wide red bar on the main screen takes the light's place.
+  if (name === 'demo' || status === 'overdue') return null;
   return <button className="icon" aria-label={`Backup: ${status}`} onClick={onBackup}><i className={`light ${status}`} /></button>;
 }

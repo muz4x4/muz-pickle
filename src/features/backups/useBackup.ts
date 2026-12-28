@@ -1,31 +1,36 @@
 import { useState } from 'react';
-import { makeBackup } from '../../domain';
+import { makeBackup, type BackupRecord } from '../../domain';
 import { shareOrDownload } from '../../services';
 import { useServices } from '../hooks';
 
-/**
- * Backing up, from the tap to the person saying that the file was saved. The app can't see where
- * the file went, so only that answer turns the light green.
- */
+/** `shared` counts as backed up, unless the person says otherwise. `downloaded` counts only once they say it saved. */
+export type BackupStage = 'ready' | 'shared' | 'downloaded';
+
+/** Backing up, from the tap to knowing whether the file was saved. */
 export function useBackup() {
   const { lists, setSettings } = useServices();
-  const [madeAt, setMadeAt] = useState<number | null>(null);
+  const [stage, setStage] = useState<BackupStage>('ready');
+  const [made, setMade] = useState<{ at: number; before: BackupRecord } | null>(null);
 
   async function start(): Promise<void> {
-    setMadeAt(null);
-    const { name, text, madeAt: now } = makeBackup(lists.state.get().lists, new Date());
+    setStage('ready');
+    const { name, text, madeAt } = makeBackup(lists.state.get().lists, new Date());
     setSettings({ isBackingUp: true });
     const outcome = await shareOrDownload(name, text);
     setSettings({ isBackingUp: false });
-    if (outcome === 'handed-over') setMadeAt(now);
+    if (outcome === 'cancelled') return;
+    setMade({ at: madeAt, before: lists.state.get().backup });
+    if (outcome === 'shared') lists.markBackedUp(madeAt);
+    setStage(outcome);
   }
 
   return {
+    stage,
     start: () => void start(),
-    isAsking: madeAt !== null,
     answer(wasSaved: boolean) {
-      if (wasSaved && madeAt !== null) lists.markBackedUp(madeAt);
-      setMadeAt(null);
+      if (made && wasSaved) lists.markBackedUp(made.at);
+      if (made && !wasSaved && stage === 'shared') lists.takeBackBackup(made.before);
+      setStage('ready');
     },
   };
 }

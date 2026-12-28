@@ -1,5 +1,8 @@
 # What changed
 
+## 0.3.0
+Backing up through the share sheet no longer asks whether the file saved. It says Backed up, with a button for when it didn’t save. An overdue backup now shows as a wide red bar on the main screen, and is noticed when you return to an app left open.
+
 ## 0.2.0
 Three more pickers: marbles in a bag, bowling and draw straws. Ball numbers that could be read upside down, such as 6 and 9, are now underlined.
 

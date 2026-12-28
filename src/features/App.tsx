@@ -28,7 +28,7 @@ export function App({ services }: { services: Services }) {
 function Screens({ services: { lists: store, settings, setSettings } }: { services: Services }) {
   const state = useLists();
   const { lists, name } = state;
-  const { isReminderDue } = useBackupStatus();
+  const { status, isReminderDue } = useBackupStatus();
   const { setup, hasSeenTerms, isBackingUp } = useStore(settings);
   const [listId, setListId] = useState<string | null>(null);
   const [sheet, setSheet] = useState<SheetName | null>(null);
@@ -105,6 +105,7 @@ function Screens({ services: { lists: store, settings, setSettings } }: { servic
         )}
         <Header list={list} onHome={() => goTo(null)} onEditList={() => setEditing(list ?? null)} onBackup={() => setSheet('backup')} onSettings={() => setSheet('settings')} />
         <TroubleBar />
+        {!list && !isDemo && status === 'overdue' && <button className="overdue-bar" onClick={() => setSheet('backup')}><Icon name="backup" /> Backup overdue. Back up now</button>}
         {list ? <ListScreen list={list} onPick={startPick} onFinish={finish} />
           : isWelcome ? <Welcome onDemo={() => void openDemo()} onSetup={() => setSheet('setup')} />
             : <HomeScreen lists={lists} onOpen={goTo} onNew={() => setEditing(makeList(lists.length))} />}
@@ -134,6 +135,7 @@ function Screens({ services: { lists: store, settings, setSettings } }: { servic
       {!isDemo && (sheet === 'backup' || isOverdue || wasInterrupted) && (
         <BackupSheet
           {...(wasInterrupted ? { reason: 'Your last backup was interrupted. Make it again to finish it.' } : isOverdue && { reason: 'Your backup is overdue.' })}
+          onStart={() => setSheet('backup')}
           onClose={() => {
             if (isOverdue) store.snoozeBackup();
             setWasInterrupted(false);
