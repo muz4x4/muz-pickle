@@ -64,8 +64,7 @@ button:disabled { opacity: .4; cursor: default; }
 .light.due { background: #ffd23f; }
 .light.overdue { background: #ff5d4a; }
 .overdue-bar { width: 100%; min-height: 60px; margin-bottom: 16px; border-radius: 16px; background: #ff5d4a; color: var(--ink); font-size: 19px; font-weight: 750; }
-.made { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.made strong { display: flex; align-items: center; gap: 8px; font-size: 19px; }
+.made { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 19px; }
 
 .demo-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; padding: 4px 4px 4px 16px; border-radius: 16px; background: #f2bd2c; color: var(--ink); }
 .demo-bar b { flex: 1; }
