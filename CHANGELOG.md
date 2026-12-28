@@ -1,5 +1,8 @@
 # What changed
 
+## 0.3.2
+Setup counts only the steps you have left, so it always starts at step 1. Skipping a show while it is still loading goes straight to the winner.
+
 ## 0.3.1
 A show started by shaking now has sound. Setup has steps for the sound and for shaking on an iPhone or iPad, with a test sound. The first show also mentions silent mode. The crowd keeps cheering for the winner until you tap what to do next.
 

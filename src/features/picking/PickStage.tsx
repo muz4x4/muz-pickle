@@ -36,6 +36,7 @@ export function PickStage({ pick, onEnd, onLeave }: Props) {
     void loadSounds(['cheering']); // for the winner, straight after the show
     async function play(): Promise<void> {
       const [makeShow, canvas] = await Promise.all([loadShow[pick.picker](), loadStageCanvas()]);
+      if (isOver) return; // skipped already, so don't hold up the winner by building it
       const made = await makeShow(pick.items, pick.chosen, { racers: pick.racers });
       if (isOver || !holder.current) return made.close(); // left while it was loading
       const place = holder.current;
