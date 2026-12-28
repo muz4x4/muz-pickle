@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { ARRIVING, flyingAt, LEAVING } from './flight';
 
 const LEAVES = 6;
-const FILMS = [{ frames: 29 }, { frames: 16, wings: { looks: 5, beat: 11 } }];
+const FILMS = [{ frames: 29 }, { frames: 16, wings: { looks: 5, beat: 11 } }, { frames: 9, wings: { looks: 5, beat: 4, isWhole: true } }];
 
 test.each(FILMS)('a bird flies in, sits and flies off without a jump', ({ frames, wings }) => {
   let before = flyingAt(-ARRIVING, LEAVES, 1, wings);

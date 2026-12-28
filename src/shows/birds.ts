@@ -26,6 +26,7 @@ const BIRDS = {
   galah: CORELLA,
   cockatoo: CORELLA,
   kookaburra: { width: 1.4, feet: [0.607, 0.225], chest: [0.02, 0.18], wings: { looks: 5, beat: 11 } },
+  lorikeet: { width: 1.6, feet: [0.536, 0.325], chest: [0.09, 0.13], wings: { looks: 5, beat: 4, isWhole: true } },
 } satisfies Record<string, Bird>;
 const KINDS = Object.keys(BIRDS) as (keyof typeof BIRDS)[];
 const TALL = 0.6;
