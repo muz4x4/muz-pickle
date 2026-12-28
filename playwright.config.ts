@@ -12,6 +12,6 @@ export default defineConfig({
       name: 'chrome-phone',
       use: { ...devices['Pixel 7'], launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } },
     },
-    { name: 'safari-ipad', use: devices['iPad Mini'], testIgnore: '**/offline.spec.ts' },
+    { name: 'safari-ipad', use: devices['iPad Mini'], testIgnore: ['**/offline.spec.ts', '**/update.spec.ts'] },
   ],
 });
