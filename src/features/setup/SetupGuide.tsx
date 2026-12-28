@@ -23,7 +23,7 @@ export function SetupGuide({ onNewList, onDemo, onClose }: { onNewList(): void; 
   const making = useBackup();
   const apple = appleDevice(thisDevice());
   const install = installSteps(thisDevice());
-  const steps: Step[] = [
+  const all: Step[] = [
     {
       title: install.title,
       isDone: isInstalled(),
@@ -45,8 +45,13 @@ export function SetupGuide({ onNewList, onDemo, onClose }: { onNewList(): void; 
       body: <><p>Your lists are only on this device. A backup is a small file you keep somewhere safe.</p><MakeBackup {...making} isDisabled={lists.length === 0} /></>,
     },
   ];
-  const firstLeft = steps.findIndex((step) => !step.isDone);
-  const [index, setIndex] = useState(Math.max(0, firstLeft));
+  // Chosen once, so that the count starts at 1 and doesn't change as steps are done.
+  const [shown] = useState(() => {
+    const left = all.filter((step) => !step.isDone);
+    return (left.length ? left : all).map((step) => step.title);
+  });
+  const steps = all.filter((step) => shown.includes(step.title));
+  const [index, setIndex] = useState(0);
   const step = steps[index];
   const next = () => {
     if (index + 1 < steps.length) return setIndex(index + 1);

@@ -80,7 +80,7 @@ test('the crowd cheers until something is tapped, and is quiet out of sight', as
   await openKitchen(page);
   await page.getByRole('button', { name: 'Pick for me' }).click();
   await page.getByRole('button', { name: 'Skip' }).click();
-  await expect.poll(() => page.evaluate(() => window.playing)).toBe(1);
+  await expect.poll(() => page.evaluate(() => window.playing), { timeout: 20_000 }).toBe(1); // GitHub draws 3D slowly
   await page.waitForTimeout(11_500); // longer than the recording, so it has gone round
   expect(await page.evaluate(() => window.playing)).toBe(1);
   await page.evaluate(() => {
@@ -95,4 +95,21 @@ test('the crowd cheers until something is tapped, and is quiet out of sight', as
   await expect.poll(() => page.evaluate(() => window.sound?.state)).toBe('running');
   await page.getByRole('button', { name: 'I’m on it' }).click();
   await expect.poll(() => page.evaluate(() => window.playing)).toBe(0);
+});
+
+test('setup starts at step 1 when opened from the Home Screen, and later counts only what is left', async ({ page }) => {
+  await page.addInitScript(() => Object.assign(navigator, { standalone: true }));
+  await page.reload();
+  await page.getByRole('button', { name: 'Set up my lists' }).click();
+  await expect(page.getByText('Setup, step 1 of 4')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Turn on the sound' })).toBeVisible();
+  await page.getByRole('button', { name: 'Test the sound' }).click();
+  await page.getByRole('button', { name: 'I heard it' }).click();
+  await expect(page.getByText('Setup, step 1 of 4')).toBeVisible();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByText('Setup, step 2 of 4')).toBeVisible();
+  await page.getByRole('button', { name: 'Later' }).click();
+  await page.getByRole('button', { name: /set up|setup/i }).first().click();
+  await expect(page.getByText('Setup, step 1 of 3')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Turn on shaking' })).toBeVisible();
 });
