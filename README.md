@@ -1,6 +1,6 @@
 # Pickle
 
-In a pickle about what to do next? Put your jobs in a list, and Pickle picks one for you with a snow globe, a champagne tower, an animal race or the last bird in a tree.
+In a pickle about what to do next? Put your jobs in a list, and Pickle picks one for you with a snow globe, a champagne tower, an animal race, dice or the last bird in a tree.
 
 - Every job has the same chance. The winner is chosen first, and the show then acts it out.
 - Lists stay on your own device. There is no account, and it works with no internet.
