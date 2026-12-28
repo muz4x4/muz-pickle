@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { backupStatus, NEVER_CHANGED, recordBackup, recordChange, shouldRemind, snoozeReminder } from './backupStatus';
+import { backupStatus, NEVER_CHANGED, recordBackup, recordChange, shouldRemind, snoozeReminder, takeBackBackup } from './backupStatus';
 
 const DAY = 86_400_000;
 
@@ -20,6 +20,12 @@ describe('backup traffic light', () => {
   it('stays yellow if something changed while the backup was being saved', () => {
     const record = recordBackup(recordChange(recordChange(NEVER_CHANGED, 0), 20), 10, 30);
     expect(backupStatus(record, 40)).toBe('due');
+  });
+  it('goes back to red if the file turns out not to be saved, and forgets no change', () => {
+    const before = recordChange(NEVER_CHANGED, 0);
+    expect(takeBackBackup(recordBackup(before, 5, 5), before)).toEqual(before);
+    const later = recordChange(recordBackup(NEVER_CHANGED, 5, 5), 9);
+    expect(takeBackBackup(later, NEVER_CHANGED)).toMatchObject({ lastBackupAt: null, firstUnsavedChangeAt: 9, lastChangeAt: 9 });
   });
 });
 

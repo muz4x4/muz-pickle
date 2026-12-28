@@ -1,7 +1,8 @@
-export type ShareOutcome = 'handed-over' | 'cancelled';
+export type ShareOutcome = 'shared' | 'downloaded' | 'cancelled';
 
 /**
- * Hands a file to the share sheet, or downloads it where files can't be shared.
+ * Hands a file to the share sheet, or downloads it where files can't be shared. A browser says
+ * whether a share went through, but never whether a download was saved.
  * Must be called straight from a tap, with the file already made: iPhones refuse to
  * open the share sheet if the app does slow work first.
  */
@@ -10,14 +11,14 @@ export async function shareOrDownload(name: string, text: string): Promise<Share
   if (file) {
     try {
       await navigator.share({ files: [file] });
-      return 'handed-over';
+      return 'shared';
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') return 'cancelled';
       // Sharing was refused for another reason, so fall back to a download.
     }
   }
   download(new File([text], name, { type: 'application/json' }));
-  return 'handed-over';
+  return 'downloaded';
 }
 
 /** Some browsers share only file endings they know, so try `.json` first, then add `.txt`. */

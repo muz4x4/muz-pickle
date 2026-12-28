@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Dialog, Icon } from '../../ui';
+import { MakeBackup } from '../backups/MakeBackup';
 import { useBackup } from '../backups/useBackup';
 import { useLists, useServices } from '../hooks';
 import { installSteps } from './install';
@@ -16,7 +17,7 @@ interface Step {
 export function SetupGuide({ onNewList, onDemo, onClose }: { onNewList(): void; onDemo(): void; onClose(): void }) {
   const { setSettings } = useServices();
   const { lists, backup } = useLists();
-  const { start, isAsking, answer } = useBackup();
+  const making = useBackup();
   const install = installSteps({ userAgent: navigator.userAgent, touchPoints: navigator.maxTouchPoints });
   const steps: Step[] = [
     {
@@ -32,12 +33,8 @@ export function SetupGuide({ onNewList, onDemo, onClose }: { onNewList(): void; 
     { title: 'Make your first list', isDone: lists.length > 0, body: <button className="main wide" onClick={onNewList}><Icon name="add" /> Make a list</button> },
     {
       title: 'Make a first backup',
-      isDone: backup.lastBackupAt !== null,
-      body: isAsking ? (
-        <div className="row"><button className="plain" onClick={() => answer(false)}><Icon name="cross" /> It didn’t save</button><button className="main" onClick={() => answer(true)}><Icon name="tick" /> Yes, it saved</button></div>
-      ) : (
-        <><p>Your lists are only on this device. A backup is a small file you keep somewhere safe.</p><button className="main wide" disabled={lists.length === 0} onClick={start}><Icon name="backup" /> Back up now</button></>
-      ),
+      isDone: backup.lastBackupAt !== null && making.stage !== 'shared',
+      body: <><p>Your lists are only on this device. A backup is a small file you keep somewhere safe.</p><MakeBackup {...making} isDisabled={lists.length === 0} /></>,
     },
   ];
   const firstLeft = steps.findIndex((step) => !step.isDone);

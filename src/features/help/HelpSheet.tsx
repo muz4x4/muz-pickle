@@ -29,7 +29,8 @@ const TEXT: Record<Exclude<Section, 'Credits'>, readonly string[]> = {
     'Your lists are kept on this device only. Nothing is sent anywhere, and nobody else can see them.',
     'Clearing the browser’s data, removing the app or losing the device loses your lists, unless you have a backup.',
     'To back up, tap the gear, then Backup. Save the file somewhere safe, such as iCloud Drive. To move to another device, restore the file there.',
-    'The light is green when nothing has changed since your last backup, yellow when something has, and red after three days.',
+    'The light is green when nothing has changed since your last backup, yellow when something has, and red after three days. Then the main screen shows a wide red bar until you back up.',
+    'If the file didn’t save, tap It didn’t save, so that Pickle keeps reminding you.',
     'The demo is separate. It never touches your lists and is never backed up.',
   ],
 };
