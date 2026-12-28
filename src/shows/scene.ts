@@ -1,5 +1,5 @@
 import {
-  ACESFilmicToneMapping, DirectionalLight, Material, MathUtils, Mesh, PCFSoftShadowMap, PerspectiveCamera, Scene, Texture, WebGLRenderer,
+  ACESFilmicToneMapping, DirectionalLight, InstancedMesh, Material, MathUtils, Mesh, PCFSoftShadowMap, PerspectiveCamera, Scene, Texture, WebGLRenderer,
 } from 'three';
 import { roomLight } from './materials';
 import type { Space } from './show';
@@ -72,6 +72,7 @@ export async function openStage({ light, exposure, behind, blur, turn, view }: S
     },
     close() {
       scene.traverse((thing) => {
+        if (thing instanceof DirectionalLight || thing instanceof InstancedMesh) thing.dispose(); // a lamp's shadow is a big picture
         if (!(thing instanceof Mesh)) return;
         thing.geometry.dispose();
         [thing.material].flat().forEach(dispose);

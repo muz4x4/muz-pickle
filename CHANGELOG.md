@@ -1,5 +1,8 @@
 # What changed
 
+## 0.3.3
+Each show now gives its graphics memory back as soon as it closes.
+
 ## 0.3.2
 Setup counts only the steps you have left, so it always starts at step 1. Skipping a show while it is still loading goes straight to the winner.
 
