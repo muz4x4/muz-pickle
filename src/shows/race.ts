@@ -2,13 +2,13 @@ import {
   CanvasTexture, Color, Group, Mesh, MeshBasicMaterial, MirroredRepeatWrapping, PlaneGeometry, ShadowMaterial, type Scene,
 } from 'three';
 import type { RacerId } from '../domain';
-import { makeCutout, makeNumber, type Bend } from './cutout';
+import { makeNumber } from './cutout';
 import { makeFinish } from './finish';
 import { makeFilm } from './film';
-import { RACERS, type Racer } from './gaits';
 import { drawnTexture, texture, texturesReady } from './materials';
 import { between, clamp, ease, mix, progress, shuffled } from './maths';
 import { FINISH, planRace, whereAt } from './racePlan';
+import { RACERS } from './racers';
 import { addLamp, openStage } from './scene';
 import type { MakeShow } from './show';
 import { loadSounds, playSound } from './sound';
@@ -46,18 +46,10 @@ function addYard(scene: Scene): void {
   scene.add(garden);
 }
 
-/** An animal to race. `move` shows it `steps` steps along, and says how far the point `u`, `v` on it has moved. */
-async function makeRacer(kind: RacerId, { film, gait, width }: Racer) {
-  if (film) {
-    const { mesh, height, frames, show } = await makeFilm(film, width);
-    return { mesh, height, move: (steps: number): readonly [number, number] => { show((steps % 1) * frames); return [0, 0]; } };
-  }
-  const { mesh, height, bend } = await makeCutout(kind, width);
-  return { mesh, height, move: (steps: number, u: number, v: number) => {
-    const by: Bend = gait?.(steps * Math.PI * 2) ?? (() => [0, 0]);
-    bend(by);
-    return by(u, v);
-  } };
+/** A leap starts from a crouch: how high the animal is, and how far through its step it has got, `part` of the way through. */
+function leapAt(part: number): readonly [up: number, along: number] {
+  const air = progress(part, 0.23, 0.9);
+  return [Math.sin(air ** 0.8 * Math.PI), air];
 }
 
 /** The animal race. The chosen item's animal is first over the line. */
@@ -76,23 +68,28 @@ export const makeRace: MakeShow = async (items, chosen, { racers }) => {
   const mixed = shuffled(kinds);
   const runners = await Promise.all(items.map(async (item, index) => {
     const kind = racers === 'mix' ? (mixed[index % mixed.length] ?? 'dog') : racers;
-    const racer: Racer = RACERS[kind];
-    const { mesh, height, move } = await makeRacer(kind, racer);
-    const [u, v, size] = racer.number;
+    const { width, number: [u, v, size], stepsPerMetre, isFlat, leap, voice } = RACERS[kind];
+    const { mesh, height, walk } = await makeFilm(kind, width);
     const number = makeNumber(item, size);
+    number.position.set((u - 0.5) * width, v * height, 0.012);
     mesh.add(number);
     const lane = ((lanes[index] ?? 0) - (items.length - 1) / 2) * gap;
     const place = new Group().add(mesh);
     place.position.z = lane;
-    if (racer.isFlat) mesh.rotation.x = -1.05;
+    if (isFlat) mesh.rotation.x = -1.05;
     scene.add(place);
     const start = between(0, 9);
     const pose = (metres: number) => {
-      const [right, up] = move(start + metres * racer.stepsPerMetre, u, v);
-      number.position.set((u + right - 0.5) * racer.width, (v + up) * height, 0.012);
+      const steps = start + metres * stepsPerMetre;
+      walk(steps);
       place.position.x = metres;
+      if (!leap) return;
+      const [up, along] = leapAt(steps % 1);
+      place.position.y = up * leap;
+      // Level with its place in the race again by the finish, so that the order there is the true one.
+      place.position.x += ((along - (steps % 1)) / stepsPerMetre) * clamp((LENGTH - metres) / 3);
     };
-    return { place, pose, voice: racer.voice, height: racer.isFlat ? height * 0.5 : height };
+    return { place, pose, voice, height: isFlat ? height * 0.5 : height };
   }));
   const plan = planRace(items.length, chosen, LENGTH);
   const winner = runners[chosen];
