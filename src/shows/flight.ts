@@ -62,6 +62,8 @@ function leaving(time: number): Flying {
 export interface Wings {
   looks: number;
   beat: number;
+  /** The frames are a whole beat, down and up again, and are played round and round. */
+  isWhole?: boolean;
 }
 
 const CROUCH = 0.16;
@@ -70,7 +72,10 @@ const BEATS = 5.5;
 const LEAN = 0.42;
 
 /** Wings down and up again. */
-const beating = ({ looks, beat }: Wings, time: number) => looks + (1 - Math.abs(1 - 2 * (((time * BEATS) % 1 + 1) % 1))) * (beat - 0.01);
+function beating({ looks, beat, isWhole }: Wings, time: number) {
+  const part = (((time * BEATS) % 1) + 1) % 1;
+  return looks + (isWhole ? part : 1 - Math.abs(1 - 2 * part)) * (beat - 0.01);
+}
 
 function winging(time: number, leaves: number, beat: number, wings: Wings): Flying {
   const still = { frame: wings.looks - 1, right: 0, turn: 0 };

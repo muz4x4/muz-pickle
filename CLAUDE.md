@@ -26,7 +26,7 @@ Each folder in `src/` has one job, and lint enforces what it may use:
 - The winner is chosen first, with an equal chance for every item, by `domain/chance.ts`. A show must always land on it and never change it.
 - A new picker needs an entry in `domain/pickers.ts`, a show in `shows/index.ts` and a picture in `public/pickers/`. Muz's limit is 12.
 - Shaking the phone and the button both start every picker. Shows last 3 to 20 seconds.
-- Muz wants them as close to the real thing as possible, with real sounds. Animals and birds are played from `public/film/`: real film, or a photo cut into jointed parts. A bent photo or an animal grown in code looked poor. The magpie and lorikeet photos are in Git at `ab5188c`, waiting for good film.
+- Muz wants them as close to the real thing as possible, with real sounds. Animals and birds are played from `public/film/`: real film, or a photo cut into jointed parts. A bent photo or an animal grown in code looked poor.
 
 ## Saved lists
 - If saved lists can't be read, stop and say so. Never save over them.

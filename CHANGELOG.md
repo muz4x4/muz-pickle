@@ -1,5 +1,8 @@
 # What changed
 
+## 0.6.0
+The rainbow lorikeet and the magpie are back in the tree picker, which makes six kinds of bird.
+
 ## 0.5.0
 The kookaburra is back in the tree picker: a real one on the branch, and flying.
 
