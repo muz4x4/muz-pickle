@@ -1,0 +1,76 @@
+/* The home screen: jars on timber shelves. */
+.shelves { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px 14px; }
+@media (min-width: 760px) { .shelves { grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); } }
+.shelf-spot { display: block; min-width: 0; padding: 0; }
+.shelf-spot:active .jar { transform: scale(.96); }
+.shelf { position: relative; display: block; padding-bottom: 48px; }
+/* The timber runs on past each jar, so that a row of them makes one shelf. */
+.shelf::after {
+  content: ''; position: absolute; inset: auto -8px 24px; height: 26px; border-radius: 3px;
+  background: linear-gradient(rgb(255 255 255 / .18), rgb(0 0 0 / .35)), url('/textures/table.jpg') center / 420px; box-shadow: 0 9px 12px rgb(0 0 0 / .4);
+}
+.nook { position: relative; display: block; overflow: hidden; border: 5px solid #efe7d2; border-bottom: 0; border-radius: 12px 12px 0 0; box-shadow: inset 0 0 22px rgb(0 0 0 / .4); }
+.scenery { position: absolute; inset: 0; width: 100%; height: 100%; }
+.jar { position: relative; display: block; width: 84%; max-width: 200px; margin: 14px auto 0; transition: transform .08s; transform-origin: bottom; }
+.jar > svg { display: block; width: 100%; margin-bottom: -2%; }
+
+/* A paper label, written by hand and stuck on a little crooked. */
+.label {
+  position: absolute; left: 13%; right: 13%; bottom: 10%; min-height: 34%; padding: 4px 6px; transform: rotate(-1.5deg);
+  display: grid; align-content: center; justify-items: center; border-radius: 3px; background: var(--paper); color: var(--ink);
+  box-shadow: 0 2px 5px rgb(0 0 0 / .35); outline: 1.5px solid rgb(20 33 27 / .3); outline-offset: -4px; text-align: center;
+}
+.label b { font-size: 16px; line-height: 1.05; font-weight: 750; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.label-picture { font-size: 19px; line-height: 1.15; }
+
+/* The progress is on a ticket on the edge of the shelf, like a price in a shop. */
+.ticket {
+  position: absolute; z-index: 1; left: 50%; bottom: 8px; transform: translateX(-50%); width: 82%; max-width: 190px; padding: 5px 10px 8px;
+  display: grid; justify-items: center; gap: 4px; border-radius: 4px; background: #fff; color: var(--ink); box-shadow: 0 3px 6px rgb(0 0 0 / .4); font-size: 16px; font-weight: 650; line-height: 1.2;
+}
+progress { appearance: none; width: 100%; height: 8px; border: 0; border-radius: 4px; overflow: hidden; background: rgb(20 33 27 / .18); }
+progress::-webkit-progress-bar { background: rgb(20 33 27 / .18); }
+progress::-webkit-progress-value { background: #5a8f22; border-radius: 4px; }
+progress::-moz-progress-bar { background: #5a8f22; }
+
+/* One list: its jar and the start button, beside the jobs on notepaper. */
+.list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.list aside { display: grid; gap: 14px; text-align: center; align-content: start; }
+.list aside .jar { width: 156px; }
+.big { min-height: 72px; font-size: 25px; }
+.big .icon-drawing { width: 30px; height: 30px; }
+.your-pick { padding: 12px; border-radius: 4px; background: var(--paper); color: var(--ink); font-size: 26px; line-height: 1.15; overflow-wrap: anywhere; transform: rotate(-1deg); box-shadow: 0 4px 10px rgb(0 0 0 / .35); }
+.picker { gap: 14px; justify-content: start; padding: 6px; border-radius: 16px; background: var(--card); text-align: left; font-size: 18px; box-shadow: 0 4px 0 rgb(0 0 0 / .35); }
+.picker small { display: block; color: var(--soft); }
+.photo { display: grid; place-content: center; width: 84px; height: 64px; flex: none; border-radius: 11px; object-fit: cover; background: var(--wall); font-size: 40px; }
+@media (min-width: 760px) { .list { grid-template-columns: minmax(300px, 2fr) 3fr; align-items: start; } .list aside { position: sticky; top: 16px; } }
+
+.notepaper {
+  position: relative; padding: 22px 12px 18px 12px; border-radius: 4px; color: var(--ink); box-shadow: 0 6px 16px rgb(0 0 0 / .4);
+  background: linear-gradient(90deg, transparent 57px, #e8a9a0 57px 59px, transparent 59px), var(--paper);
+}
+.notepaper::before { content: ''; position: absolute; left: 50%; top: -12px; width: 110px; height: 26px; transform: translateX(-50%) rotate(-2deg); background: rgb(242 189 44 / .75); box-shadow: 0 1px 3px rgb(0 0 0 / .25); }
+.notepaper ul { list-style: none; padding: 0; }
+.notepaper li { display: flex; align-items: center; border-bottom: 1.5px solid #b9d3e0; }
+.notepaper li textarea { flex: 1; min-width: 0; min-height: 52px; padding: 13px 10px; resize: none; field-sizing: content; border: 0; background: none; font-size: 18px; }
+.notepaper .soft { color: #7c8a80; }
+.notepaper summary { padding-left: 58px; }
+.notepaper .plain { color: var(--text); }
+.tick span { display: grid; place-content: center; width: 32px; height: 32px; border: 2.5px solid #5a8f22; border-radius: 50%; font-size: 15px; font-weight: 750; }
+.done .tick span { background: #5a8f22; color: #fff; }
+.done textarea { text-decoration: line-through; text-decoration-thickness: 2px; color: #7c8a80; }
+.picked { background: color-mix(in srgb, var(--colour) 45%, transparent); }
+.picked textarea { font-weight: 750; }
+.add { display: flex; gap: 10px; margin-bottom: 8px; }
+.field { width: 100%; min-width: 0; height: 52px; padding: 0 14px; border-radius: 14px; border: 2px solid var(--line); background: var(--card); color: var(--text); }
+.notepaper .field { border-color: #b9c6bd; background: #fff; color: var(--ink); }
+.field::placeholder { color: inherit; opacity: .6; }
+
+.choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.choices button { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 10px 8px 12px; border-radius: 18px; background: var(--card); line-height: 1.25; }
+.choices small { color: var(--soft); }
+.choices .photo { width: 100%; height: 100px; margin-bottom: 6px; font-size: 50px; }
+.choices .animal { padding: 8px; object-fit: contain; background: #79a352; }
+.chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 8px; }
+.chips button { height: 54px; border-radius: 14px; background: var(--card); font-size: 30px; }
+[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--text); }

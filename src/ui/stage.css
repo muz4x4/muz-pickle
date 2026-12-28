@@ -1,0 +1,34 @@
+/* A show fills the screen, with the title, key and buttons over it. */
+.stage { position: fixed; inset: 0; overflow: hidden; background: #0c1310; --gap: 16px; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stage > :not(canvas) { position: absolute; }
+.stage h2 { top: calc(16px + env(safe-area-inset-top)); left: 0; right: 0; text-align: center; text-shadow: 0 1px 6px #000; }
+.stage-back { left: calc(var(--gap) + env(safe-area-inset-left)); bottom: calc(var(--gap) + env(safe-area-inset-bottom)); }
+.stage-skip { right: calc(var(--gap) + env(safe-area-inset-right)); bottom: calc(var(--gap) + env(safe-area-inset-bottom)); }
+.stage-mute { right: calc(var(--gap) + env(safe-area-inset-right)); top: calc(8px + env(safe-area-inset-top)); }
+.stage-wait { inset: 0; display: grid; place-content: center; color: var(--soft); font-size: 20px; }
+.key {
+  top: calc(56px + env(safe-area-inset-top)); left: calc(var(--gap) + env(safe-area-inset-left)); right: calc(var(--gap) + env(safe-area-inset-right)); height: 112px;
+  display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: 2px 12px; padding: 0; overflow: auto; list-style: none; font-size: 15px; text-shadow: 0 1px 4px #000;
+}
+.key li { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.key b { flex: none; min-width: 24px; height: 24px; border-radius: 12px; color: var(--ink); text-align: center; text-shadow: none; line-height: 24px; }
+.key span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+@media (min-aspect-ratio: 1/1) {
+  .stage h2 { left: calc(var(--gap) + env(safe-area-inset-left)); text-align: left; }
+  .key { right: auto; bottom: 80px; width: 22vw; height: auto; grid-template-columns: 1fr; gap: 6px; }
+}
+
+.winner { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; overflow: hidden; background: var(--colour); color: var(--ink); text-align: center; animation: pop .35s ease-out; }
+.winner::before { content: ''; position: absolute; inset: -60vmax; background: repeating-conic-gradient(rgb(255 255 255 / .2) 0 12deg, transparent 12deg 24deg); animation: turn 40s linear infinite; }
+.winner > * { position: relative; }
+.winner .dancing { width: min(34vw, 24vh); height: min(38vw, 27vh); animation: hop .5s ease-in-out infinite alternate; }
+.winner h2 { max-width: min(88vw, 900px); padding: 12px 24px; border-radius: 4px; background: var(--paper); box-shadow: 0 8px 20px rgb(0 0 0 / .3); transform: rotate(-1.5deg); font-size: clamp(32px, 7vmin, 70px); line-height: 1.05; overflow-wrap: anywhere; }
+.winner p { font-size: 20px; font-weight: 650; }
+.winner div { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 10px; }
+.winner button { min-height: 54px; padding: 0 20px; border-radius: 16px; background: rgb(20 33 27 / .16); font-weight: 650; }
+.winner button:first-child { flex: 1 0 100%; min-height: 62px; background: var(--ink); color: var(--text); font-size: 21px; }
+.winner .confetti { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+@keyframes pop { from { opacity: 0; transform: scale(.7); } }
+@keyframes turn { to { transform: rotate(1turn); } }
+@keyframes hop { from { transform: rotate(-7deg); } to { transform: translateY(-12px) rotate(7deg); } }

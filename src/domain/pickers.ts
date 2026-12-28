@@ -1,0 +1,30 @@
+/** Each picker is a show that ends with one item left. The item is chosen first, fairly, whichever show plays. */
+export const PICKERS = {
+  birds: { name: 'Last bird in the tree', start: 'Shake the tree', about: 'about 15 seconds' },
+  globe: { name: 'Snow globe', start: 'Shake the globe', about: 'about 10 seconds' },
+  race: { name: 'Animal race', start: 'Start the race', about: 'about 15 seconds' },
+  tower: { name: 'Champagne tower', start: 'Bump the table', about: 'about 10 seconds' },
+} as const;
+
+/** Who can race. */
+export const RACER_NAMES = {
+  cat: 'Cats', chicken: 'Chickens', cockroach: 'Cockroaches', crab: 'Crabs', dog: 'Dogs', duck: 'Ducks', lizard: 'Lizards', rabbit: 'Rabbits', toad: 'Toads', wombat: 'Wombats',
+} as const;
+export type RacerId = keyof typeof RACER_NAMES;
+/** One kind of animal, or one of each. */
+export type RacerChoice = RacerId | 'mix';
+export const RACER_IDS = Object.keys(RACER_NAMES) as RacerId[];
+
+export type PickerId = keyof typeof PICKERS;
+export type PickerChoice = PickerId | 'surprise';
+export const PICKER_IDS = Object.keys(PICKERS) as PickerId[];
+
+export const SURPRISE = { name: 'Surprise me', start: 'Pick for me', about: 'a different one each time' };
+
+export function isPickerId(value: unknown): value is PickerId {
+  return PICKER_IDS.some((id) => id === value);
+}
+
+export function describePicker(choice: PickerChoice) {
+  return choice === 'surprise' ? SURPRISE : PICKERS[choice];
+}
