@@ -1,5 +1,8 @@
 # What changed
 
+## 0.5.0
+The kookaburra is back in the tree picker: a real one on the branch, and flying.
+
 ## 0.4.1
 In the animal race, each animal now bursts and tires at its own random times, by its own amount, and no two are quite the same size.
 

@@ -58,8 +58,40 @@ function leaving(time: number): Flying {
   return { frame: frame > LAST ? beatFrame(gone - 7) : frame, right: -mix(x, nextX, part), up: mix(y, nextY, part), turn: mix(LEVEL, -0.05, clamp(gone / 6)) };
 }
 
+/** A film with only two parts: `looks` frames of it perched, turning its head, and then `beat` frames of its wings from up to down. */
+export interface Wings {
+  looks: number;
+  beat: number;
+}
+
+const CROUCH = 0.16;
+const BEATS = 5.5;
+/** How far it leans forward, in radians, when it is flying along and not climbing or braking. */
+const LEAN = 0.42;
+
+/** Wings down and up again. */
+const beating = ({ looks, beat }: Wings, time: number) => looks + (1 - Math.abs(1 - 2 * (((time * BEATS) % 1 + 1) % 1))) * (beat - 0.01);
+
+function winging(time: number, leaves: number, beat: number, wings: Wings): Flying {
+  const still = { frame: wings.looks - 1, right: 0, turn: 0 };
+  if (time < 0) {
+    const left = -time / ARRIVING;
+    return { frame: beating(wings, time), right: 4.2 * left ** 1.7, up: 0.9 * left ** 0.8 - 0.75 * left ** 2, turn: LEAN * clamp(left * 2.2 - 0.5) };
+  }
+  if (time < leaves - CROUCH) {
+    // It dips as it takes its weight, and then looks round.
+    const round = (time + beat) % 4.6;
+    const looking = look(round, 0.9, 2.4) * clamp(time * 2) * clamp((leaves - CROUCH - time) * 4);
+    return { ...still, frame: mix(wings.looks - 0.01, 0, looking), up: -0.035 * Math.sin(clamp(time / 0.35) * Math.PI) + Math.sin((time + beat) * 2.6) * 0.003 };
+  }
+  const gone = time - leaves;
+  if (gone < 0) return { ...still, up: -0.05 * ease(1 + gone / CROUCH) };
+  return { frame: beating(wings, gone), right: -(0.5 * gone + 1.3 * gone ** 1.7), up: -0.05 + 1.15 * gone ** 0.9, turn: LEAN * clamp(gone * 1.6) };
+}
+
 /** `time` is counted from when it has landed and is still, and `leaves` is when it goes. */
-export function flyingAt(time: number, leaves: number, beat: number): Flying {
+export function flyingAt(time: number, leaves: number, beat: number, wings?: Wings): Flying {
+  if (wings) return winging(time, leaves, beat, wings);
   if (time < 0) return landing(-time);
   return time < leaves ? perched(time, beat) : leaving(time - leaves);
 }
