@@ -1,5 +1,8 @@
 # What changed
 
+## 0.8.0
+The birds now sound like themselves. The kookaburra laughs, the magpie warbles, and the lorikeet, galah, corella and cockatoo each make their own real call, with chirping all round. Their wings beat much louder as they fly away.
+
 ## 0.7.0
 New versions now switch by themselves, after 10 seconds without a touch or when Pickle is next opened. They wait while something is half done or can still be undone, and the main screen says so. Every task on a long list now shows beside its picker.
 
