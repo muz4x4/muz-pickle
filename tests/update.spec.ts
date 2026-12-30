@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -22,28 +22,63 @@ async function publish(): Promise<{ server: Server; address: string; release(): 
   return { server, address: `http://localhost:${(server.address() as AddressInfo).port}/muz-pickle/`, release: () => (isNew = true) };
 }
 
-test('finds a new version by itself, switches only when tapped, and keeps the lists', async ({ page }) => {
-  const { server, address, release } = await publish();
-  await page.goto(address);
+const comeBack = (page: Page) => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+
+/** Opens a published copy with one list saved and nothing left to undo. */
+async function openWithList(page: Page) {
+  const site = await publish();
+  await page.goto(site.address);
   await page.getByRole('button', { name: 'Set up my lists' }).click();
   await page.getByRole('button', { name: 'Later' }).click();
   await page.getByRole('button', { name: 'New list' }).click();
   await page.getByLabel('List name').fill('Chores');
   await page.getByRole('button', { name: 'Make the list' }).click();
   await page.evaluate(() => navigator.serviceWorker.ready);
-  await page.reload();
+  await page.reload(); // stays on the list, with nothing to undo
+  await expect(page.getByPlaceholder('Add something to do')).toBeVisible();
   await expect(page).toHaveTitle('Pickle');
+  return { ...site, close: () => { site.server.closeAllConnections(); site.server.close(); } };
+}
 
+test('a new version arrives and switches by itself, on the same list, with the lists kept', async ({ page }) => {
+  const { release, close } = await openWithList(page);
   release();
-  // Coming back to the app is enough: nothing has to be tapped for the check.
-  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-  await expect(page.getByRole('button', { name: 'Update' })).toBeVisible();
+  await comeBack(page);
+  await expect(page).toHaveTitle('New Pickle', { timeout: 30_000 });
+  await expect(page.getByPlaceholder('Add something to do')).toBeVisible();
+  await expect(page.getByText('Chores').first()).toBeVisible();
+  close();
+});
+
+test('a new version waits for words not added yet and for Undo, says why, and switches when tapped', async ({ page }) => {
+  test.setTimeout(60_000);
+  const { release, close } = await openWithList(page);
+  await page.getByPlaceholder('Add something to do').fill('Sweep');
+  release();
+  await comeBack(page);
+  await page.waitForTimeout(12_000);
+  await expect(page).toHaveTitle('Pickle');
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await page.getByRole('button', { name: 'All lists' }).click();
+  await expect(page.getByText('waiting because you can still undo your last change')).toBeVisible();
+  await page.waitForTimeout(12_000);
   await expect(page).toHaveTitle('Pickle');
 
-  await page.getByRole('button', { name: 'Update' }).click();
+  await page.getByRole('button', { name: 'Update now' }).click();
   await page.getByRole('button', { name: 'Update without a backup' }).click();
   await expect(page).toHaveTitle('New Pickle');
   await expect(page.getByText('Chores').first()).toBeVisible();
-  server.closeAllConnections();
-  server.close();
+  close();
+});
+
+test('a new version that is ready takes over when Pickle is next opened', async ({ page }) => {
+  const { address, release, close } = await openWithList(page);
+  await page.getByPlaceholder('Add something to do').fill('Half typed');
+  release();
+  await comeBack(page);
+  await expect.poll(() => page.evaluate(async () => Boolean((await navigator.serviceWorker.getRegistration())?.waiting)), { timeout: 20_000 }).toBe(true);
+  await expect(page).toHaveTitle('Pickle');
+  await page.goto(address);
+  await expect(page).toHaveTitle('New Pickle');
+  close();
 });

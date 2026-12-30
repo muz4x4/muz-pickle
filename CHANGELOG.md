@@ -1,5 +1,8 @@
 # What changed
 
+## 0.7.0
+New versions now switch by themselves, after 10 seconds without a touch or when Pickle is next opened. They wait while something is half done or can still be undone, and the main screen says so. Every task on a long list now shows beside its picker.
+
 ## 0.6.0
 The rainbow lorikeet and the magpie are back in the tree picker, which makes six kinds of bird.
 

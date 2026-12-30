@@ -13,7 +13,8 @@ export function ShakeToStart({ onShake }: { onShake?(): void }) {
   });
   useEffect(() => shaking.onShake(() => start()), [shaking]);
   if (state === 'unavailable') return null;
-  if (state === 'ready') return <p className="shake"><Icon name="shake" /> {onShake ? 'Or give it a good shake to start' : 'Shaking is on'}</p>;
+  // Reopening would turn shaking off until the next tap, so an update waits.
+  if (state === 'ready') return <p className="shake" data-is-busy><Icon name="shake" /> {onShake ? 'Or give it a good shake to start' : 'Shaking is on'}</p>;
   if (wasRefused) return <p className="soft">Shaking is off. To turn it on, close Pickle completely, open it again and tap Allow.</p>;
   const turnOn = async () => {
     const wantsShaking = await shaking.ask();

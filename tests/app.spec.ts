@@ -64,3 +64,22 @@ test('lets someone choose which animals race', async ({ page }) => {
   await page.getByRole('button', { name: 'Wombats' }).click();
   await expect(page.getByRole('button', { name: 'Start the race' })).toBeVisible();
 });
+
+test('every item of a long list shows while the picker runs, upright and sideways', async ({ page }) => {
+  await makeList(page, 'Chores');
+  await page.getByPlaceholder('Add something to do').evaluate((box, text) => {
+    const clipboardData = new DataTransfer();
+    clipboardData.setData('text/plain', text);
+    box.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }));
+  }, Array.from({ length: 30 }, (_, index) => `Job ${index + 1}`).join('\n'));
+  await page.getByRole('button', { name: 'Pick for me' }).click();
+  for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
+    await page.setViewportSize(viewport);
+    await expect(async () => {
+      const key = page.locator('.key');
+      expect(await key.locator('li').count()).toBe(30);
+      expect(await key.evaluate((list) => list.scrollHeight - list.clientHeight)).toBeLessThanOrEqual(1);
+      await expect(key.getByText('Job 30', { exact: true })).toBeInViewport({ ratio: 1 });
+    }).toPass({ timeout: 10_000 });
+  }
+});

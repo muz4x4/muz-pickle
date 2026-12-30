@@ -17,9 +17,13 @@ import { SettingsSheet } from './SettingsSheet';
 import { SetupGuide } from './setup/SetupGuide';
 import { Welcome } from './setup/Welcome';
 import { TroubleBar, UnreadableScreen } from './Trouble';
+import { UpdateWaiting } from './UpdateWaiting';
 import { Icon } from '../ui';
 
 export type SheetName = 'settings' | 'help' | 'terms' | 'backup' | 'setup';
+
+/** Kept until the app is closed, so that an update comes back to the same list. */
+const OPEN_LIST = 'muz-pickle:open-list';
 
 export function App({ services }: { services: Services }) {
   return <ServicesContext value={services}><Screens services={services} /></ServicesContext>;
@@ -30,7 +34,7 @@ function Screens({ services: { lists: store, settings, setSettings, shaking } }:
   const { lists, name } = state;
   const { status, isReminderDue } = useBackupStatus();
   const { setup, hasSeenTerms, isBackingUp, wantsShaking, isMuted } = useStore(settings);
-  const [listId, setListId] = useState<string | null>(null);
+  const [listId, setListId] = useState(() => sessionStorage.getItem(OPEN_LIST));
   const [sheet, setSheet] = useState<SheetName | null>(null);
   const [editing, setEditing] = useState<TaskList | null>(null);
   const [pick, setPick] = useState<Pick | null>(null);
@@ -54,7 +58,7 @@ function Screens({ services: { lists: store, settings, setSettings, shaking } }:
 
   const close = () => setSheet(null);
   const closeStage = () => { setPick(null); setEnd(null); };
-  const goTo = (id: string | null) => { setListId(id); scrollTo(0, 0); };
+  const goTo = (id: string | null) => { setListId(id); sessionStorage.setItem(OPEN_LIST, id ?? ''); scrollTo(0, 0); };
 
   async function openDemo(): Promise<void> {
     await store.open('demo');
@@ -114,6 +118,7 @@ function Screens({ services: { lists: store, settings, setSettings, shaking } }:
         )}
         <Header list={list} onHome={() => goTo(null)} onEditList={() => setEditing(list ?? null)} onBackup={() => setSheet('backup')} onSettings={() => setSheet('settings')} />
         <TroubleBar />
+        {!list && <UpdateWaiting onBackup={() => setSheet('backup')} />}
         {!list && !isDemo && status === 'overdue' && <button className="overdue-bar" onClick={() => setSheet('backup')}><Icon name="backup" /> Backup overdue. Back up now</button>}
         {list ? <ListScreen list={list} onPick={startPick} onFinish={finish} />
           : isWelcome ? <Welcome onDemo={() => void openDemo()} onSetup={() => setSheet('setup')} />

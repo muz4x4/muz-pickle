@@ -28,7 +28,7 @@ export function BackupSheet({ reason, onStart, onClose }: Props) {
   const { updates } = useServices();
   const { stage } = useStore(updates.state);
   return (
-    <Dialog title="Backup" onClose={onClose}>
+    <Dialog title="Backup" isBusy onClose={onClose}>
       {reason && status !== 'backed-up' && <p><strong>{reason}</strong></p>}
       <p><i className={`light ${status}`} /> {MEANING[status]}</p>
       <p className="soft">{backup.lastBackupAt ? `Last backup: ${dateAndTime.format(backup.lastBackupAt)}.` : 'There is no backup yet.'}</p>

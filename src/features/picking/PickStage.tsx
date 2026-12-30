@@ -1,15 +1,11 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 import { PICKERS } from '../../domain';
-import { loadShow, loadSounds, loadStageCanvas, stopSounds, type Show, type Space } from '../../shows';
+import { loadShow, loadSounds, loadStageCanvas, stopSounds, type Show } from '../../shows';
 import { useServices, useStore } from '../hooks';
 import { appleDevice, thisDevice } from '../setup/install';
+import { layOutKey } from './keyLayout';
 import type { Pick } from './pick';
 import { Icon } from '../../ui';
-
-/** What the key and the buttons leave free: beside them on a wide screen, below them on a tall one. */
-function freeSpace({ clientWidth: width, clientHeight: height }: HTMLElement): Space {
-  return width >= height ? { width, height, left: width * 0.24, right: 0, top: 10, bottom: 10 } : { width, height, left: 0, right: 0, top: 172, bottom: 70 };
-}
 
 interface Props {
   pick: Pick;
@@ -20,6 +16,8 @@ interface Props {
 
 export function PickStage({ pick, onEnd, onLeave }: Props) {
   const holder = useRef<HTMLDivElement>(null);
+  const [layout, setLayout] = useState(() => layOutKey(pick.items.length, innerWidth, innerHeight));
+  const space = useRef(layout.space);
   const [isReady, setIsReady] = useState(false);
   const { settings, setSettings } = useServices();
   const { isMuted, knowsSilentMode } = useStore(settings);
@@ -28,6 +26,17 @@ export function PickStage({ pick, onEnd, onLeave }: Props) {
   const end = useEffectEvent(onEnd);
 
   useEffect(() => setSettings({ knowsSilentMode: true }), [setSettings]);
+  useLayoutEffect(() => {
+    if (!holder.current) return;
+    const watcher = new ResizeObserver(([entry]) => {
+      if (!entry) return;
+      const next = layOutKey(pick.items.length, entry.contentRect.width, entry.contentRect.height);
+      space.current = next.space;
+      setLayout(next);
+    });
+    watcher.observe(holder.current);
+    return () => watcher.disconnect();
+  }, [pick]);
   useEffect(() => {
     let isOver = false;
     let show: Show | undefined;
@@ -41,7 +50,7 @@ export function PickStage({ pick, onEnd, onLeave }: Props) {
       if (isOver || !holder.current) return made.close(); // left while it was loading
       const place = holder.current;
       show = made;
-      show.draw(0, 0, freeSpace(place));
+      show.draw(0, 0, space.current);
       place.prepend(canvas);
       setIsReady(true);
       let time = 0;
@@ -51,7 +60,7 @@ export function PickStage({ pick, onEnd, onLeave }: Props) {
         const step = Math.min(0.1, (now - (last ?? now)) / 1000);
         last = now;
         time += step;
-        made.draw(time, step, freeSpace(place));
+        made.draw(time, step, space.current);
         if (time > made.seconds) end();
         else frame = requestAnimationFrame(next);
       };
@@ -68,9 +77,9 @@ export function PickStage({ pick, onEnd, onLeave }: Props) {
   }, [pick]);
 
   return (
-    <div ref={holder} className="stage">
+    <div ref={holder} className="stage" data-is-busy>
       <h2>{PICKERS[pick.picker].name}</h2>
-      <ol className="key">
+      <ol className="key" style={{ width: layout.wide, gridTemplate: `repeat(${layout.rows}, ${layout.row}px) / repeat(${layout.columns}, 1fr)`, fontSize: layout.row * 0.64 }}>
         {pick.items.map(({ number, text, colour }) => <li key={number}><b style={{ background: colour }}>{number}</b><span>{text}</span></li>)}
       </ol>
       {!isReady && <p className="stage-wait" role="status">Getting it ready…</p>}
