@@ -24,7 +24,7 @@ export function ListEditor({ list, isNew, onSave, onDelete, onClose }: Props) {
   if (isDeleting) {
     const count = list.items.length;
     return (
-      <Dialog title="Delete this list?" closeLabel="Keep it" onClose={onClose}>
+      <Dialog title="Delete this list?" closeLabel="Keep it" isBusy onClose={onClose}>
         <p>{list.name} and the {count === 1 ? '1 item' : `${count} items`} in it will go. You can undo this until you close Pickle.</p>
         <button className="plain" onClick={onDelete}><Icon name="bin" /> Delete list</button>
       </Dialog>
@@ -35,7 +35,7 @@ export function ListEditor({ list, isNew, onSave, onDelete, onClose }: Props) {
     <button key={option} type="button" aria-label={`Picture ${option}`} aria-pressed={option === picture} onClick={() => set({ picture: option })}>{option}</button>
   );
   return (
-    <Dialog title={isNew ? 'New list' : 'Change list'} closeLabel="Cancel" onClose={onClose}>
+    <Dialog title={isNew ? 'New list' : 'Change list'} closeLabel="Cancel" isBusy onClose={onClose}>
       <form onSubmit={(event) => { event.preventDefault(); if (name) onSave({ ...draft, name, picture }); }}>
         <input className="field" aria-label="List name" placeholder="Name, such as House inside" value={draft.name} autoFocus={isNew} autoComplete="off" onChange={(event) => set({ name: event.target.value })} />
         <div className="chips">{pictures.slice(0, FIRST_PICTURES).map(choice)}</div>

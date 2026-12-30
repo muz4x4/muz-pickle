@@ -1,6 +1,7 @@
 import type { TaskList } from '../domain';
 import { Icon, Pickle } from '../ui';
 import { useBackupStatus, useLists, useServices, useStore } from './hooks';
+import { useUpdateNow } from './UpdateWaiting';
 
 interface Props {
   list: TaskList | undefined;
@@ -25,14 +26,13 @@ export function Header({ list, onHome, onEditList, onBackup, onSettings }: Props
   );
 }
 
-/** Changes colour when a new version is ready. A backup is suggested first if one is due. */
+/** Changes colour when a new version is ready. */
 function Version({ onBackup }: { onBackup(): void }) {
   const { updates } = useServices();
   const { stage } = useStore(updates.state);
-  const { name } = useLists();
-  const { status } = useBackupStatus();
+  const updateNow = useUpdateNow(onBackup);
   if (stage !== 'ready') return <small className="version">v{updates.version}</small>;
-  return <button className="version ready" onClick={name === 'real' && status !== 'backed-up' ? onBackup : updates.switchNow}><Icon name="update" /> Update</button>;
+  return <button className="version ready" onClick={updateNow}><Icon name="update" /> Update</button>;
 }
 
 function BackupLight({ onBackup }: { onBackup(): void }) {

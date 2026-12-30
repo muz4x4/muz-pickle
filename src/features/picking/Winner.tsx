@@ -19,7 +19,7 @@ interface Props {
 export function Winner({ above, title, note, actions }: Props) {
   useEffect(cheer, []);
   return (
-    <div className="winner" role="alert">
+    <div className="winner" data-is-busy role="alert">
       <Pickle className="dancing" />
       <p>{above}</p>
       <h2>{title}</h2>

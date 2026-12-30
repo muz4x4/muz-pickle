@@ -59,7 +59,7 @@ export function SetupGuide({ onNewList, onDemo, onClose }: { onNewList(): void; 
     onClose();
   };
   return (
-    <Dialog title={`Setup, step ${index + 1} of ${steps.length}`} closeLabel="Later" onClose={onClose}>
+    <Dialog title={`Setup, step ${index + 1} of ${steps.length}`} closeLabel="Later" isBusy onClose={onClose}>
       <p className="soft">Everything you add stays on this device. Nothing is sent anywhere.</p>
       <h3>{step?.title} {step?.isDone && '✓'}</h3>
       {step?.isDone ? <p>Done.</p> : step?.body}

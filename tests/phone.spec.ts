@@ -51,6 +51,35 @@ test('a shake starts a show, with sound, and the first show mentions silent mode
   await expect(page.getByText('No sound?')).toHaveCount(0);
 });
 
+test('a shake starts every picker', async ({ page }) => {
+  test.setTimeout(120_000);
+  await openKitchen(page);
+  await page.getByRole('button', { name: 'Turn on shake to start' }).click();
+  await page.evaluate(() => window.dispatchEvent(new DeviceMotionEvent('devicemotion', { acceleration: { x: 0, y: 0, z: 0 } })));
+  const choose = async (index: number) => {
+    await page.getByRole('button', { name: /Change picker/ }).click();
+    const choices = page.getByRole('dialog').locator('.choices button');
+    await choices.first().waitFor();
+    const count = await choices.count();
+    const name = await choices.nth(index).innerText();
+    await choices.nth(index).click();
+    if (name.includes('Animal race')) await page.getByRole('button', { name: 'A mix of them' }).click();
+    return { count, name };
+  };
+  const started = new Set<string>();
+  for (let index = 0, count = 1; index < count; index++) {
+    const choice = await choose(index);
+    count = choice.count;
+    await page.waitForTimeout(1600); // a shake straight after another is ignored
+    await shake(page);
+    await expect(page.locator('.stage'), choice.name).toBeVisible();
+    started.add(await page.locator('.stage h2').innerText());
+    await page.getByRole('button', { name: 'Back' }).click();
+  }
+  // Surprise me is a choice too, and starts one of the eleven.
+  expect(started.size).toBe(11);
+});
+
 test('shaking is asked for again after Pickle is reopened, but only by someone who turned it on', async ({ page }) => {
   await openKitchen(page);
   expect(await page.evaluate(() => window.asked)).toBe(0);

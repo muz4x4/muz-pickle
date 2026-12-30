@@ -12,6 +12,7 @@ const TEXT: Record<Exclude<Section, 'Credits'>, readonly string[]> = {
     'Do it, tap Done, and pick again.',
     'Every item left has the same chance. The choice is made fairly first, and then the show plays it out.',
     'It works without the internet once it has opened fully.',
+    'New versions arrive by themselves. Pickle switches when you haven’t touched it for 10 seconds, or when you next open it. It waits while something is half done or can still be undone. To switch sooner, tap Update on the main screen.',
   ],
   Lists: [
     'Paste several lines to add them all at once. Tap an item to change it.',

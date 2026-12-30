@@ -9,15 +9,15 @@
 .stage-hint { left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); translate: -50%; width: max-content; max-width: calc(100% - 32px); padding: 8px 16px; border-radius: 16px; background: rgb(12 19 16 / .85); text-align: center; font-size: 16px; }
 .stage-wait { inset: 0; display: grid; place-content: center; color: var(--soft); font-size: 20px; }
 .key {
-  top: calc(56px + env(safe-area-inset-top)); left: calc(var(--gap) + env(safe-area-inset-left)); right: calc(var(--gap) + env(safe-area-inset-right)); height: 112px;
-  display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: 2px 12px; padding: 0; overflow: auto; list-style: none; font-size: 15px; text-shadow: 0 1px 4px #000;
+  top: calc(56px + env(safe-area-inset-top)); left: 0; max-height: calc(100% - 126px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  display: grid; grid-auto-flow: column; gap: 0 10px; margin: 0; padding: 0 calc(var(--gap) + env(safe-area-inset-right)) 0 calc(var(--gap) + env(safe-area-inset-left));
+  overflow: auto; list-style: none; line-height: 1.2; background: rgb(12 19 16 / .4); text-shadow: 0 1px 4px #000;
 }
-.key li { display: flex; align-items: center; gap: 7px; min-width: 0; }
-.key b { flex: none; min-width: 24px; height: 24px; border-radius: 12px; color: var(--ink); text-align: center; text-shadow: none; line-height: 24px; }
+.key li { display: flex; align-items: center; gap: .45em; min-width: 0; }
+.key b { flex: none; min-width: 1.6em; border-radius: 1em; padding: 0 .3em; color: var(--ink); text-align: center; text-shadow: none; line-height: 1.5; }
 .key span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 @media (min-aspect-ratio: 1/1) {
   .stage h2 { left: calc(var(--gap) + env(safe-area-inset-left)); text-align: left; }
-  .key { right: auto; bottom: 80px; width: 22vw; height: auto; grid-template-columns: 1fr; gap: 6px; }
 }
 
 .winner { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; overflow: hidden; background: var(--colour); color: var(--ink); text-align: center; animation: pop .35s ease-out; }
