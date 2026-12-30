@@ -1,4 +1,5 @@
 import { Color, Group, Mesh, MeshBasicMaterial, PlaneGeometry } from 'three';
+import { type BirdKind, flap, loadBirdSounds, makeChorus } from './birdCalls';
 import { makeFilm } from './film';
 import { ARRIVING, flyingAt, LEAVING, type Wings } from './flight';
 import { makeGumTree } from './gumTree';
@@ -28,15 +29,16 @@ const BIRDS = {
   kookaburra: { width: 1.4, feet: [0.607, 0.225], chest: [0.02, 0.18], wings: { looks: 5, beat: 11 } },
   lorikeet: { width: 1.6, feet: [0.536, 0.325], chest: [0.09, 0.13], wings: { looks: 5, beat: 4, isWhole: true } },
   magpie: { width: 1.7, feet: [0.616, 0.2875], chest: [0, 0.27], wings: { looks: 7, beat: 11 } },
-} satisfies Record<string, Bird>;
-const KINDS = Object.keys(BIRDS) as (keyof typeof BIRDS)[];
+} satisfies Record<BirdKind, Bird>;
+const KINDS = Object.keys(BIRDS) as BirdKind[];
 const TALL = 0.6;
 
 const LAST_LANDED = 3;
-const SHAKEN = 3.4;
-const SHAKEN_UNTIL = 4.6;
-const LAST_LEAVES = 12.4;
-const SECONDS = 16.4;
+/** Time first for the birds to call from the branches. */
+const SHAKEN = 5.4;
+const SHAKEN_UNTIL = 6.6;
+const LAST_LEAVES = 14.4;
+const SECONDS = 18.4;
 const ROOM = 1.12;
 const APART = 1.18;
 
@@ -76,12 +78,13 @@ export const makeBirds: MakeShow = async (items, chosen) => {
     const order = leaveOrder.indexOf(index);
     // Quick at first, then slower, so that the last few hold everybody up.
     const leaves = index === chosen ? SECONDS * 2 : SHAKEN_UNTIL + (LAST_LEAVES - SHAKEN_UNTIL) * ((order + 1) / leaveOrder.length) ** 1.35;
-    return { film, number, place, home, chest, wings, leaves, lands: between(ARRIVING + 0.1, LAST_LANDED), facing: Math.random() < 0.5 ? 1 : -1, beat: between(0, 9), hasLeft: false };
+    return { kind, film, number, place, home, chest, wings, leaves, lands: between(ARRIVING + 0.1, LAST_LANDED), facing: Math.random() < 0.5 ? 1 : -1, beat: between(0, 9), hasLeft: false };
   }));
   const winner = birds[chosen];
   if (!winner) throw new Error('The chosen item is not in the show');
 
-  await Promise.all([loadSounds(['leaves', 'wings', 'birdsong', 'applause']), texturesReady()]);
+  await Promise.all([loadBirdSounds(), loadSounds(['leaves', 'applause']), texturesReady()]);
+  const chorus = makeChorus();
   let hasArrived = false;
   let hasShaken = false;
   let hasCheered = false;
@@ -91,12 +94,13 @@ export const makeBirds: MakeShow = async (items, chosen) => {
       const shake = progress(time, SHAKEN, SHAKEN + 0.2) * (1 - progress(time, SHAKEN_UNTIL - 0.5, SHAKEN_UNTIL));
       if (!hasArrived && time > 0.6) {
         hasArrived = true;
-        void playSound('wings', { loudness: 0.5 });
+        flap(birds.length);
       }
       if (!hasShaken && time > SHAKEN) {
         hasShaken = true;
         void playSound('leaves', { loudness: 0.9 });
       }
+      if (time < LAST_LEAVES) chorus.sing(birds.filter(({ lands, leaves }) => time > lands && time < leaves).map(({ kind }) => kind), time);
       tree.group.rotation.z = Math.sin(time * 21) * 0.008 * shake;
       tree.sway(time, shake);
       for (const one of birds) {
@@ -112,15 +116,15 @@ export const makeBirds: MakeShow = async (items, chosen) => {
         place.rotation.z = Math.sin(time * 19 + beat) * 0.07 * jolt;
         const [x, y] = [chest[0] * Math.cos(turn) - chest[1] * Math.sin(turn), chest[0] * Math.sin(turn) + chest[1] * Math.cos(turn)];
         number.position.setX(facing * x).setY(y);
-        if (!one.hasLeft && time > leaves + 0.3) {
+        if (!one.hasLeft && time > leaves) {
           one.hasLeft = true;
-          void playSound('wings', { loudness: 0.6, rate: between(0.85, 1.2) });
+          flap(birds.length);
         }
       }
       const near = ease(progress(time, LAST_LEAVES + 1.3, LAST_LEAVES + 2.8));
       if (near > 0 && !hasCheered) {
         hasCheered = true;
-        void playSound('birdsong', { loudness: 0.8 });
+        chorus.call(winner.kind, time, 1);
         void playSound('applause', { loudness: 0.4 });
       }
       const closeness = mix(1, 2.4 / Math.max(wide + 0.7, 2.6), near);

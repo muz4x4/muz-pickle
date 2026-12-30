@@ -1,7 +1,7 @@
 /** Each picker is a show that ends with one item left. The item is chosen first, fairly, whichever show plays. */
 export const PICKERS = {
   balls: { name: 'Number balls', start: 'Start the machine', about: 'about 10 seconds' },
-  birds: { name: 'Last bird in the tree', start: 'Shake the tree', about: 'about 16 seconds' },
+  birds: { name: 'Last bird in the tree', start: 'Shake the tree', about: 'about 18 seconds' },
   bowling: { name: 'Bowling', start: 'Bowl the ball', about: 'about 10 seconds' },
   cards: { name: 'Pick a card', start: 'Shuffle the cards', about: 'about 10 seconds' },
   dice: { name: 'Dice in a cup', start: 'Shake the cup', about: 'about 10 seconds' },
