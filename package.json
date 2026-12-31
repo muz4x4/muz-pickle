@@ -1,6 +1,6 @@
 {
   "name": "muz-pickle",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
@@ -17,7 +17,7 @@
     "e2e": "playwright test",
     "privacy": "node scripts/check-personal-data.ts",
     "prepare": "git config core.hooksPath .githooks || true",
-    "check": "npm run typecheck && npm run lint && npm test && npm run build"
+    "check": "npm run typecheck && npm run lint && npm test && npm run build && node scripts/check-offline.ts"
   },
   "dependencies": {
     "@fontsource-variable/shantell-sans": "^6.0.1",
