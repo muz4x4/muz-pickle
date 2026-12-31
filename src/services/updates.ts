@@ -8,6 +8,11 @@ const LOOK_EVERY = 5_000;
 const SLOW_AFTER = 60_000;
 /** Waits this long after each failed download. After the last, it waits for the next check. */
 const RETRY_AFTER = [10_000, 60_000, 5 * 60_000];
+/**
+ * When a newer version is out but the browser finds nothing, it looks again 1, 5 and 10 minutes after the first time. For up to
+ * 10 minutes after a release GitHub can give the new number with the old files, and that needs only a later look.
+ */
+const LOOK_AGAIN_AFTER = [60_000, 4 * 60_000, 5 * 60_000];
 
 export type UpdateState =
   | { stage: 'current' }
@@ -40,6 +45,8 @@ export function createUpdates(version: string, mayReopen: () => boolean, reopen:
   let watching: ReturnType<typeof setInterval> | undefined;
   let takingOver: ReturnType<typeof setTimeout> | undefined;
   let failures = 0;
+  let looks = 0;
+  let lookingAgain: ReturnType<typeof setTimeout> | undefined;
   /** A newer version is out, but the browser hasn't brought it. The app then says it is ready, and gets it by reopening. */
   let isCutOff = false;
 
@@ -131,7 +138,7 @@ export function createUpdates(version: string, mayReopen: () => boolean, reopen:
     state.set({ stage: 'current' });
     const wait = RETRY_AFTER[failures];
     failures += 1;
-    if (wait !== undefined) setTimeout(() => void check(), wait);
+    if (wait !== undefined) setTimeout(() => void look(), wait);
   }
 
   /** Asks for the browser's record of this app's versions. It may never answer, so nothing else waits for it. */
@@ -156,10 +163,10 @@ export function createUpdates(version: string, mayReopen: () => boolean, reopen:
       // Another window switched, which leaves this one an old page on the new version's files.
       if (hadController) announce();
     });
-    setInterval(() => void check(), CHECK_EVERY);
+    setInterval(() => void look(), CHECK_EVERY);
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) return;
-      void check();
+      void look();
       quietMoment.cameBack();
     });
     for (const event of ['pointerdown', 'pointermove', 'touchmove', 'keydown', 'wheel']) window.addEventListener(event, quietMoment.touched, { passive: true });
@@ -167,10 +174,11 @@ export function createUpdates(version: string, mayReopen: () => boolean, reopen:
     await connect();
     // Always, because a new version can take over just as this page opens. Nothing here hears of that, so an old page would
     // stay until the next look, half an hour later (seen in Muz Core, 31 December 2026). It also shows whether opening afresh worked.
-    void check();
+    void look(true);
   }
 
-  async function check(): Promise<CheckResult> {
+  /** `isPatient` is for a look that the user didn't ask for. It waits for later ones before it says that something is wrong. */
+  async function find(isPatient: boolean): Promise<CheckResult> {
     if (!canUpdate()) return 'newest';
     if (!registration) await connect();
     const [, published] = await Promise.all([within(ANSWER_WITHIN, registration?.update()), publishedVersion()]);
@@ -188,10 +196,28 @@ export function createUpdates(version: string, mayReopen: () => boolean, reopen:
       follow(registration.installing);
       return 'found';
     }
+    if (isPatient && lookAgainLater()) return 'found';
     isCutOff = true;
     state.set({ stage: 'ready', version: published });
     return 'found';
   }
+
+  /** False once it has looked often enough. */
+  function lookAgainLater(): boolean {
+    if (lookingAgain) return true;
+    const wait = LOOK_AGAIN_AFTER[looks];
+    if (wait === undefined) return false;
+    looks += 1;
+    lookingAgain = setTimeout(() => {
+      lookingAgain = undefined;
+      void look();
+    }, wait);
+    return true;
+  }
+
+  /** The app's own look. On its first find it opens afresh at once, but not while it is still opening, or if that was tried. */
+  const look = (isOpening = false) => find(isOpening || hasReopenedFrom(version));
+  const check = () => find(false);
 
   void start().catch(() => undefined);
 
