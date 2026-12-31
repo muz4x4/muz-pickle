@@ -1,5 +1,8 @@
 # What changed
 
+## 0.9.2
+The top of Pickle should no longer look blurred on an iPad or iPhone. If it still does after this update, Pickle has to be removed and added again on that device. That deletes the lists there, so make a backup first and check that it opens.
+
 ## 0.9.1
 Nothing you will notice. The check that keeps private details out of the public code can now find its word list in more places.
 
