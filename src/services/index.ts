@@ -1,6 +1,7 @@
 import { openListRepository, readSettings, writeSettings, type DeviceSettings } from '../storage';
 import { createListStore, type ListStore } from './listStore';
 import { whatHolds, type Hold } from './resting';
+import { reopenForSure } from './reopening';
 import { createShaking, type Shaking } from './shaking';
 import { createStore, type Store } from './store';
 import { createUpdates, type Updates } from './updates';
@@ -36,7 +37,7 @@ export async function startApp(version: string): Promise<Services> {
       writeSettings(settings.get());
     },
     shaking: createShaking(),
-    updates: createUpdates(version, () => holdNow() === null, () => void lists.saved().then(() => location.reload())),
+    updates: createUpdates(version, () => holdNow() === null, () => reopenForSure(() => void lists.saved().then(() => location.reload()))),
     whatHolds: holdNow,
   };
 }
