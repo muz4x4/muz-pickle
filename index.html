@@ -8,7 +8,8 @@
     <meta name="color-scheme" content="dark" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <!-- "black-translucent" would blur the top of the app on iOS 26 and later. Read only when the app is added to the Home Screen. -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Pickle" />
     <meta name="description" content="Can’t decide what to do next? Pickle picks." />
     <link rel="apple-touch-icon" href="%BASE_URL%icon-180.png" />
@@ -17,6 +18,8 @@
     <script src="%BASE_URL%start-help.js"></script>
   </head>
   <body>
+    <!-- Keeps the top of the app sharp on iOS. See theme.css. -->
+    <div class="top-edge" aria-hidden="true"></div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

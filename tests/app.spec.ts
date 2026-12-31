@@ -83,3 +83,28 @@ test('every item of a long list shows while the picker runs, upright and sideway
     }).toPass({ timeout: 10_000 });
   }
 });
+
+test('the top edge has what iOS needs to leave out its blur, and nobody sees or feels it', async ({ page }) => {
+  const edge = page.locator('.top-edge');
+  await expect(edge).toBeHidden();
+  // No engine here can pretend to be on the Home Screen, so the rules for it are made to count everywhere.
+  await page.evaluate(() => {
+    for (const rule of [...document.styleSheets].flatMap((sheet) => [...sheet.cssRules])) {
+      if (rule instanceof CSSMediaRule && rule.media.mediaText.includes('standalone')) rule.media.mediaText = 'all';
+    }
+  });
+  await expect(edge).toBeVisible();
+  expect(await edge.boundingBox()).toEqual({ x: 0, y: 0, width: page.viewportSize()?.width, height: 12 });
+  await expect(edge).toHaveCSS('position', 'fixed');
+  await expect(edge).toHaveCSS('background-color', 'rgb(31, 58, 48)');
+  await expect(edge).toHaveCSS('background-clip', 'text');
+  const found = await edge.evaluate((part) => {
+    const isOnTop = () => document.elementFromPoint(innerWidth / 2, 4) === part;
+    const isTapped = isOnTop();
+    part.style.pointerEvents = 'auto';
+    return { isTapped, isInFront: isOnTop() };
+  });
+  expect(found).toEqual({ isTapped: false, isInFront: true });
+  // The page fills the screen, and no more.
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(page.viewportSize()?.height);
+});
