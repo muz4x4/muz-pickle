@@ -87,12 +87,9 @@ test('every item of a long list shows while the picker runs, upright and sideway
 test('the top edge has what iOS needs to leave out its blur, and nobody sees or feels it', async ({ page }) => {
   const edge = page.locator('.top-edge');
   await expect(edge).toBeHidden();
-  // No engine here can pretend to be on the Home Screen, so the rules for it are made to count everywhere.
-  await page.evaluate(() => {
-    for (const rule of [...document.styleSheets].flatMap((sheet) => [...sheet.cssRules])) {
-      if (rule instanceof CSSMediaRule && rule.media.mediaText.includes('standalone')) rule.media.mediaText = 'all';
-    }
-  });
+  // An icon can be without the manifest that display-mode goes by, so Apple's own answer has to be enough.
+  await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
+  await page.reload();
   await expect(edge).toBeVisible();
   expect(await edge.boundingBox()).toEqual({ x: 0, y: 0, width: page.viewportSize()?.width, height: 12 });
   await expect(edge).toHaveCSS('position', 'fixed');
@@ -107,4 +104,7 @@ test('the top edge has what iOS needs to leave out its blur, and nobody sees or 
   expect(found).toEqual({ isTapped: false, isInFront: true });
   // The page fills the screen, and no more.
   expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(page.viewportSize()?.height);
+  // Settings says what the device reports, for a copy that is still blurred.
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await expect(page.getByText('Screen: browser, strip 12, top 0')).toBeVisible();
 });

@@ -1,5 +1,8 @@
 # What changed
 
+## 0.9.3
+Another try at the blurred top of Pickle on an iPad. It now turns on the fix for every copy opened from its icon. On an iPad or iPhone, Settings also shows a small line about the screen, to help if it is still blurred.
+
 ## 0.9.2
 The top of Pickle should no longer look blurred on an iPad or iPhone. If it still does after this update, Pickle has to be removed and added again on that device. That deletes the lists there, so make a backup first and check that it opens.
 
