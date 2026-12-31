@@ -1,5 +1,8 @@
 # What changed
 
+## 0.9.0
+An update can no longer leave Pickle blank. A new version is refused unless all its files match, and if Pickle ever can’t open, it repairs itself or says so. Updates also no longer hold each other up, and a new copy’s first update arrives sooner. Your lists aren’t touched.
+
 ## 0.8.0
 The birds now sound like themselves. The kookaburra laughs, the magpie warbles, and the lorikeet, galah, corella and cockatoo each make their own real call, with chirping all round. Their wings beat much louder as they fly away.
 

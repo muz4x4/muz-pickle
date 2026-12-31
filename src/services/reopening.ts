@@ -1,10 +1,28 @@
+/** Long enough for a slow connection, so that a page on its way isn't cut off. */
+const STILL_HERE_AFTER = 10_000;
+const MORE_TRIES = 3;
 const REOPENED_KEY = 'muz-pickle:reopened-at';
 const REOPENED_FROM_KEY = 'muz-pickle:reopened-from';
+const REOPENED_TO_SWITCH_KEY = 'muz-pickle:reopened-to-switch';
 /** Reopening by itself doesn't always help, so it waits this long before doing it again. */
 const REOPEN_AGAIN_AFTER = 10 * 60_000;
 /** A new version should take over well within this. */
 export const SWITCH_WITHIN = 3_000;
 export const ANSWER_WITHIN = 10_000;
+
+/**
+ * Opens the page afresh, and tries again while this page is still here. In Muz Core, Safari's engine once took on a new version and
+ * then never opened the page again, which left "Updating…" up for good (seen once in several hundred runs, 31 December 2026).
+ */
+export function reopenForSure(reload = () => location.reload()): void {
+  reload();
+  let triesLeft = MORE_TRIES;
+  const again = setInterval(() => {
+    reload();
+    triesLeft -= 1;
+    if (triesLeft === 0) clearInterval(again);
+  }, STILL_HERE_AFTER);
+}
 
 /**
  * Moves to a version that has already downloaded, before the app shows anything. True if the page is about to reopen.
@@ -18,7 +36,7 @@ export async function switchBeforeStart(): Promise<boolean> {
     setTimeout(() => resolve(false), SWITCH_WITHIN);
     waiting.postMessage({ type: 'SKIP_WAITING' });
   });
-  if (hasSwitched) location.reload();
+  if (hasSwitched) reopenForSure();
   return hasSwitched;
 }
 
@@ -39,10 +57,11 @@ export function isNewer(published: string, current: string): boolean {
   return published.localeCompare(current, 'en', { numeric: true }) > 0;
 }
 
-/** Kept only until the app is closed. */
-export function noteReopening(version: string): void {
+/** Kept only until the app is closed. `isToSwitch` is false when the new version wasn't here yet, so opening afresh was to get it. */
+export function noteReopening(version: string, isToSwitch: boolean): void {
   sessionStorage.setItem(REOPENED_KEY, String(Date.now()));
   sessionStorage.setItem(REOPENED_FROM_KEY, version);
+  sessionStorage.setItem(REOPENED_TO_SWITCH_KEY, String(isToSwitch));
 }
 
 /** True if this version has already opened itself afresh, and is still here. */
@@ -50,8 +69,13 @@ export function hasReopenedFrom(version: string): boolean {
   return sessionStorage.getItem(REOPENED_FROM_KEY) === version;
 }
 
-export function hasJustReopened(): boolean {
-  return Date.now() - Number(sessionStorage.getItem(REOPENED_KEY)) < REOPEN_AGAIN_AFTER;
+export function wasReopenedToSwitch(): boolean {
+  return sessionStorage.getItem(REOPENED_TO_SWITCH_KEY) !== 'false';
+}
+
+/** An older version's try brought this one, so it worked, and must not delay the next version. */
+export function hasJustReopenedFrom(version: string): boolean {
+  return hasReopenedFrom(version) && Date.now() - Number(sessionStorage.getItem(REOPENED_KEY)) < REOPEN_AGAIN_AFTER;
 }
 
 export async function publishedVersion(): Promise<string | null> {
@@ -61,5 +85,21 @@ export async function publishedVersion(): Promise<string | null> {
     return typeof version === 'string' ? version : null;
   } catch {
     return null;
+  }
+}
+
+/**
+ * True if the site gives a page and that page's script. Just after a release it can still give the page of the version
+ * before, whose script is gone. `start-help.js` asks the same, but can't share this, because it runs when the app can't.
+ */
+export async function isWholeOnline(): Promise<boolean> {
+  // The stored files answer for the usual address, so this adds something they don't know.
+  const ask = (address: string, method: string) => fetch(`${address}?fresh=${Date.now()}`, { cache: 'no-store', method, signal: AbortSignal.timeout(ANSWER_WITHIN) });
+  try {
+    const page = await ask(import.meta.env.BASE_URL, 'GET');
+    const script = page.ok && /<script type="module"[^>]* src="([^"]+)"/.exec(await page.text())?.[1];
+    return Boolean(script) && (await ask(script || '', 'HEAD')).ok;
+  } catch {
+    return false;
   }
 }
