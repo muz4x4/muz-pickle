@@ -3,6 +3,10 @@
  * app is what is missing. Its name never changes, so a page of any version finds it. Saved data is never touched.
  */
 (() => {
+  // Turns on the strip that keeps the top sharp on iOS (theme.css). display-mode knows only what the icon's stored
+  // manifest says, and an icon can be without one, so Apple's own answer counts too.
+  if (navigator.standalone || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) document.documentElement.classList.add('from-icon');
+
   const base = new URL('.', document.currentScript.src);
   const TRIED = `${base.pathname}:start-repaired`;
   /** Once its script is here, the app speaks up by itself within 16 seconds. */
