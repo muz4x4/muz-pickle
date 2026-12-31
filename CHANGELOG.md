@@ -1,5 +1,8 @@
 # What changed
 
+## 0.9.1
+Nothing you will notice. The check that keeps private details out of the public code can now find its word list in more places.
+
 ## 0.9.0
 An update can no longer leave Pickle blank. A new version is refused unless all its files match, and if Pickle ever can’t open, it repairs itself or says so. Updates also no longer hold each other up, and a new copy’s first update arrives sooner. Your lists aren’t touched.
 
