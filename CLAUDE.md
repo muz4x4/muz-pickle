@@ -14,7 +14,7 @@ Each folder in `src/` has one job, and lint enforces what it may use:
 
 ## Commands
 - `npm run check`: types, lint, unit tests and build. `npm run e2e`: the built app in both engines.
-- `npm run privacy`: looks for keys, email addresses and private words. It runs before every push. Without a word list it checks patterns only, so also look for names by eye.
+- `npm run privacy`: looks for keys, email addresses and private words. It runs before every push. The words go in `.personal-words`, one a line, or on one line in the environment variable `PERSONAL_WORDS_LINE`, with `|` between them. Without a word list it checks patterns only, so also look for names by eye.
 
 ## Every change
 1. Raise `version` in `package.json` and add a line to `CHANGELOG.md`.
