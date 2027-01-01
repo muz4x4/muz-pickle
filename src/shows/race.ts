@@ -17,6 +17,8 @@ const START = 1.6;
 const LENGTH = 30;
 const YARD_WIDTH = 38;
 const BACK = -5.6;
+/** The middle of the picture is this far behind the leader, in metres. */
+const BEHIND_LEADER = 0.85;
 
 /** A real back yard: a photo of the garden standing behind real lawn, blended where they meet. */
 function addYard(scene: Scene): void {
@@ -107,9 +109,11 @@ export const makeRace: MakeShow = async (items, chosen, { racers }) => {
   let hasStarted = false;
   let hasCheered = false;
   let hasCalled = false;
+  /** How far the leader is ahead of the steady pace, smoothed, so that a new leader doesn't jerk the picture. */
+  let lead = 0;
   return {
     seconds: crossed + 3.2,
-    draw(time, _, space) {
+    draw(time, step, space) {
       if (!hasStarted && time > START) {
         hasStarted = true;
         void playSound('popper', { loudness: 0.8 });
@@ -127,7 +131,10 @@ export const makeRace: MakeShow = async (items, chosen, { racers }) => {
       const at = plan.map((run) => whereAt(run, raced, LENGTH));
       runners.forEach(({ pose }, index) => pose(at[index] ?? 0));
       const near = ease(progress(time, crossed + 0.3, crossed + 1.6));
-      const x = mix(whereAt(PACE, raced, LENGTH) + 0.25 * clamp(time / 3), at[chosen] ?? 0, near);
+      // Stays with the leader and those close behind, and lets the stragglers drop out of the picture.
+      const pace = whereAt(PACE, raced, LENGTH);
+      lead += (Math.max(...at) - pace - lead) * Math.min(1, step * 4);
+      const x = mix(pace + lead - BEHIND_LEADER * clamp(raced / 2.5), at[chosen] ?? 0, near);
       lamp.position.x = x + 2;
       lamp.target.position.x = x;
       const steep = space.height > space.width ? 0.62 : 0.46;

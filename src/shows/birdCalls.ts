@@ -15,7 +15,7 @@ export const loadBirdSounds = () => loadSounds([...Object.keys(CALLS), 'flap1', 
 export function makeChorus() {
   let next = 0;
   const quietFrom = new Map<BirdKind, number>();
-  let hasStarted = false;
+  let chirpsUntil = 0;
 
   function call(kind: BirdKind, time: number, loudness: number): void {
     quietFrom.set(kind, time + CALLS[kind]);
@@ -26,8 +26,8 @@ export function makeChorus() {
     call,
     /** Lets one of the perched birds call, if it is time and its kind isn't already calling. */
     sing(perched: readonly BirdKind[], time: number): void {
-      if (!hasStarted) {
-        hasStarted = true;
+      if (time >= chirpsUntil) {
+        chirpsUntil = time + CHIRPING;
         void playSound('chirping', { loudness: 0.5, lasting: CHIRPING });
       }
       if (time < next) return;

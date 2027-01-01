@@ -1,5 +1,13 @@
 # What changed
 
+## 0.12.0
+- Birds: they fly in by themselves, and leave only while you shake. Many go at first, then fewer. Stop, and the rest sit there until you shake again.
+- Straws: each shake draws one straw, and the short one can come at any time, even first.
+- Marbles: up to six roll out together, and the one in front wins.
+- Animal race: fast runs and slow spells now come in all lengths, so one animal may run fast for a long way and another only for a moment. The picture stays with the leader and those near it, and one from right at the back, out of sight, can still win.
+- On a computer, Chrome no longer offers Turn on shake to start. Shows play by themselves there, as Help says.
+- Tapping the button does the same as a shake. Every round is now called Every time. Choose Only once to sit back and watch.
+
 ## 0.11.0
 On a phone or tablet, every picker now waits with a "Shake to start!" message. Shake or tap, and the message goes away. Bowling, dice, the pool table and the champagne tower have several rounds, and ask again before each one. Choose Only once on the message to shake just at the start.
 

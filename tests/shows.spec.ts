@@ -21,7 +21,7 @@ test('the race opens with every animal in it', async ({ page }) => {
   expect(problems).toEqual([]);
 });
 
-for (const [name, start] of [['Snow globe', 'Shake the globe'], ['Champagne tower', 'Bump the table'], ['Dice in a cup', 'Shake the cup'], ['Number balls', 'Start the machine'], ['Pick a card', 'Shuffle the cards'], ['Chocolate wheel', 'Spin the wheel'], ['Marbles in a bag', 'Shake the bag'], ['Bowling', 'Bowl the ball'], ['Pool table', 'Break the balls'], ['Draw straws', 'Draw the straws'], ['Last bird in the tree', 'Shake the tree']] as const) {
+for (const [name, start] of [['Snow globe', 'Shake the globe'], ['Champagne tower', 'Bump the table'], ['Dice in a cup', 'Shake the cup'], ['Number balls', 'Start the machine'], ['Pick a card', 'Shuffle the cards'], ['Chocolate wheel', 'Spin the wheel'], ['Marbles in a bag', 'Shake the bag'], ['Bowling', 'Bowl the ball'], ['Pool table', 'Break the balls'], ['Draw straws', 'Draw a straw'], ['Last bird in the tree', 'Shake the tree']] as const) {
   test(`${name} draws, and gives a winner`, async ({ page }) => {
     const problems: string[] = [];
     page.on('pageerror', (error) => problems.push(error.message));
@@ -61,4 +61,20 @@ test('a show gives its graphics memory back when it closes', async ({ page }) =>
     held.push(await page.evaluate(() => (window as unknown as { held(): number }).held()));
   }
   expect(held[2]).toBe(held[0]);
+});
+
+test('on a computer nothing asks for a shake, and the straws are drawn to the end', async ({ browser, browserName, baseURL }) => {
+  test.skip(browserName !== 'chromium', 'The other project is an iPad');
+  test.setTimeout(90_000);
+  const page = await browser.newPage({ hasTouch: false, isMobile: false, viewport: { width: 900, height: 600 } });
+  await page.goto(baseURL ?? '');
+  await page.getByRole('button', { name: 'Try the demo' }).click();
+  await page.getByText('Kitchen').first().click();
+  await expect(page.getByText('Turn on shake to start')).toHaveCount(0);
+  await page.getByRole('button', { name: /Change picker/ }).click();
+  await page.getByRole('button', { name: 'Draw straws' }).click();
+  await page.getByRole('button', { name: 'Draw a straw' }).click();
+  await expect(page.locator('.winner')).toBeVisible({ timeout: 80_000 });
+  await expect(page.locator('.stage-ask')).toHaveCount(0);
+  await page.close();
 });

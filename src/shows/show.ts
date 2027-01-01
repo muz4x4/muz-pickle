@@ -17,13 +17,18 @@ export interface Space {
   bottom: number;
 }
 
+/** Who is shaking the show: the player, or the show itself when one shake, or none, is to do for it all. */
+export type Shaken = 'by hand' | 'alone' | undefined;
+
 export interface Show {
-  /** How long it runs, in seconds. */
+  /** How long it runs, in seconds. Not known until near the end if it goes at the player's pace. */
   seconds: number;
   /** When each round after the first begins. The show can be held there until the player is ready. */
   rounds?: readonly number[];
+  /** Only in a show that moves along while it is shaken, and not by the clock: whether it is waiting for that now. */
+  isWaiting?: boolean;
   /** Draws the moment `time`. `step` is the time since the last drawing. */
-  draw(time: number, step: number, space: Space): void;
+  draw(time: number, step: number, space: Space, shaken?: Shaken): void;
   close(): void;
 }
 

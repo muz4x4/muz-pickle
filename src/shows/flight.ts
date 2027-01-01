@@ -66,7 +66,8 @@ export interface Wings {
   isWhole?: boolean;
 }
 
-const CROUCH = 0.16;
+/** It crouches for this long before it goes. */
+export const CROUCH = 0.16;
 const BEATS = 5.5;
 /** How far it leans forward, in radians, when it is flying along and not climbing or braking. */
 const LEAN = 0.42;

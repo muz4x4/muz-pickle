@@ -24,7 +24,8 @@ const TEXT: Record<Exclude<Section, 'Credits'>, readonly string[]> = {
     'For the animal race, choose one kind of animal or a mix. The numbers match your list.',
     'The dice add up to the number beside the winner. There is one die for every six things left to do, and a total that is too big is rolled again.',
     'Tap the big button, then shake or tap to start. To shake, tap Turn on shake to start, then Allow. An iPhone asks again each time you open Pickle. On a computer, the button starts the show straight away.',
-    'Bowling, dice, the pool table and the champagne tower have several rounds. Choose Every round to shake for each one, or Only once to sit back and watch.',
+    'Birds leave the tree only while you shake it: many at first, then fewer. Each shake draws one straw, and the short one can come at any time. Bowling, dice, the pool table and the champagne tower wait for a shake before each round.',
+    'For all of these, choose Every time to keep shaking, or Only once to sit back and watch.',
     'No sound? Turn off silent mode on an iPhone or iPad, turn the volume up, and check the speaker button.',
   ],
   'Your data': [

@@ -9,12 +9,14 @@ import { loadSounds, playSound } from './sound';
 
 const SIZE = 0.3;
 const SHAKEN = 2;
-/** Each marble that nearly comes out takes this long to look out and roll back. */
-const PEEK = 1.15;
-const PEEKS = 3;
+/** One rolls out just behind another. */
+const GAP = 0.27;
 const ROLL = 2.3;
-const ENDING = 2.4;
+const ENDING = 3;
 const BAG_AT = new Vector3(0, 0.62, -3.05);
+const MOUTH = new Vector3(0, SIZE, -2.4);
+/** Where each comes to rest, across and along the table: the leader, and then up to five behind it. */
+const RESTS = [[0, 1.45], [-0.72, 0.78], [0.7, 0.6], [-0.1, 0.2], [-1.02, -0.05], [0.98, -0.25]] as const;
 
 /** Glass with ribbons of colour twisted through it. */
 function swirl({ colour }: ShowItem) {
@@ -32,7 +34,7 @@ function swirl({ colour }: ShowItem) {
   };
 }
 
-/** A bag of marbles is shaken. A few nearly roll out, and then one does. */
+/** A bag of marbles is shaken. Several roll out together, and the one in front is the winner. */
 export const makeMarbles: MakeShow = async (items, chosen) => {
   const stage = await openStage({ light: 'room', exposure: 0.95, behind: 0.6, blur: 0.3, turn: 2.2, view: [3.4, 3.6] });
   const { scene } = stage;
@@ -50,27 +52,26 @@ export const makeMarbles: MakeShow = async (items, chosen) => {
 
   const winner = items[chosen];
   if (!winner) throw new Error('The chosen item is not in the show');
-  const teasers = shuffled(items.filter((item) => item !== winner)).slice(0, PEEKS);
   const shape = new SphereGeometry(SIZE, 48, 32);
-  const makeMarble = (item: ShowItem) => {
+  const side = Math.random() < 0.5 ? 1 : -1;
+  const marbles = [winner, ...shuffled(items.filter((item) => item !== winner))].slice(0, RESTS.length).map((item, place) => {
     const marble = new Mesh(shape, shiny(numberedBall(item, swirl(item))));
     marble.castShadow = marble.receiveShadow = true;
-    marble.visible = false;
     scene.add(marble);
-    return marble;
-  };
-  const peeks = teasers.map((item, index) => ({ marble: makeMarble(item), at: SHAKEN + 0.2 + index * PEEK, side: between(-0.18, 0.18), reach: 0.75 + index * 0.28 }));
-  const rollsAt = SHAKEN + 0.2 + peeks.length * PEEK + 0.3;
+    const [x, z] = RESTS[place] ?? RESTS[0];
+    const rest = new Vector3(x * side, SIZE, z);
+    const path = new CatmullRomCurve3([MOUTH, MOUTH.clone().lerp(rest, 0.5).add(new Vector3(between(-0.06, 0.06), 0, 0)), rest]);
+    const way = rest.clone().sub(MOUTH).normalize();
+    return { marble, path, rollsAt: SHAKEN + 0.3 + place * GAP, across: new Vector3(way.z, 0, -way.x) };
+  });
+  const rollsAt = SHAKEN + 0.3;
   const stopsAt = rollsAt + ROLL;
-  const marble = makeMarble(winner);
-  const path = new CatmullRomCurve3([[0, SIZE, -2.4], [0.05, SIZE, -1.2], [0.5, SIZE, 0], [0.25, SIZE, 1], [0, SIZE, 1.45]].map(([x, y, z]) => new Vector3(x, y, z)));
 
   const cues = [
     { at: 0.1, play: () => playSound('cloth1') },
     ...[0.15, 0.4, 0.6, 0.85, 1.1, 1.3, 1.55, 1.8].map((at) => ({ at, play: () => playSound(`clink${1 + Math.floor(between(0, 3))}`, { loudness: between(0.3, 0.6), rate: between(1.7, 2.4) }) })),
     { at: 1, play: () => playSound('cloth2') },
-    ...peeks.flatMap(({ at }) => [{ at: at + 0.35, play: () => playSound('knock', { loudness: 0.35, rate: 2.4 }) }, { at: at + PEEK - 0.15, play: () => playSound('clink1', { loudness: 0.6, rate: 2 }) }]),
-    { at: rollsAt + 0.3, play: () => playSound('knock', { loudness: 0.6, rate: 2.1 }) },
+    ...marbles.map(({ rollsAt: at }, place) => ({ at: at + 0.25, play: () => playSound(place % 2 ? 'clink1' : 'knock', { loudness: 0.5, rate: between(1.9, 2.4) }) })),
     { at: stopsAt, play: () => playSound('applause', { loudness: 0.7 }) },
   ];
   cues.sort((a, b) => a.at - b.at);
@@ -78,31 +79,26 @@ export const makeMarbles: MakeShow = async (items, chosen) => {
 
   const facing = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -0.45).multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), -Math.PI / 4));
   const roll = new Quaternion();
-  const ACROSS = new Vector3(1, 0, 0);
   let played = 0;
   return {
     seconds: stopsAt + ENDING,
     draw(time, _step, space) {
       for (let cue = cues[played]; cue && cue.at <= time; cue = cues[++played]) void cue.play();
       const shaking = progress(time, 0, 0.2) * (1 - progress(time, SHAKEN - 0.4, SHAKEN));
-      const nudge = peeks.reduce((most, { at }) => Math.max(most, Math.sin(progress(time, at - 0.15, at + 0.4) * Math.PI)), Math.sin(progress(time, rollsAt - 0.2, rollsAt + 0.4) * Math.PI));
+      const nudge = Math.sin(progress(time, rollsAt - 0.2, rollsAt + 0.4 + marbles.length * GAP) * Math.PI);
       drape(time, Math.max(shaking, nudge * 0.6));
       bag.position.set(BAG_AT.x + Math.sin(time * 23) * 0.09 * shaking, BAG_AT.y + Math.abs(Math.sin(time * 15)) * 0.28 * shaking, BAG_AT.z);
       bag.rotation.z = Math.sin(time * 19) * 0.07 * shaking;
-      for (const { marble: teaser, at, side, reach } of peeks) {
-        const out = Math.sin(progress(time, at, at + PEEK) * Math.PI);
-        teaser.visible = out > 0.02;
-        teaser.position.set(side, SIZE, -1.75 + out * reach);
-        teaser.quaternion.setFromAxisAngle(ACROSS, (out * reach) / SIZE - 1).multiply(roll.setFromAxisAngle(new Vector3(0, 1, 0), -Math.PI / 4));
+      for (const { marble, path, rollsAt: from, across } of marbles) {
+        const gone = 1 - (1 - progress(time, from, from + ROLL)) ** 2.2;
+        marble.visible = time > from;
+        path.getPointAt(gone, marble.position);
+        // It rolls backwards in time from facing the front, so it always stops with its number showing.
+        marble.quaternion.copy(facing).premultiply(roll.setFromAxisAngle(across, (-(1 - gone) * path.getLength()) / SIZE));
       }
-      const gone = 1 - (1 - progress(time, rollsAt, stopsAt)) ** 2.2;
-      marble.visible = time > rollsAt;
-      path.getPointAt(gone, marble.position);
-      // It rolls backwards in time from facing the front, so it always stops with its number showing.
-      marble.quaternion.copy(facing).premultiply(roll.setFromAxisAngle(ACROSS, (-(1 - gone) * path.getLength()) / SIZE));
       const near = ease(progress(time, rollsAt + 0.6, stopsAt + 0.5));
-      const far = mix(1, 0.52, near);
-      stage.render(space, [Math.sin(time * 0.3) * 0.06, 0.42 * far, 0.92 * far], [0, mix(0.35, SIZE, near), mix(-0.9, 1.3, near)]);
+      const far = mix(1, 0.8, near);
+      stage.render(space, [Math.sin(time * 0.3) * 0.06, 0.42 * far, 0.92 * far], [0, mix(0.35, SIZE, near), mix(-0.9, 0.8, near)]);
     },
     close: stage.close,
   };
