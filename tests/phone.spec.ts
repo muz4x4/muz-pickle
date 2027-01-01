@@ -55,8 +55,9 @@ test('a show started by a tap waits for a shake, and so does every round until t
   test.setTimeout(120_000);
   await openKitchen(page);
   await page.getByRole('button', { name: /Change picker/ }).click();
-  await page.getByRole('button', { name: 'Bowling' }).click();
-  await page.getByRole('button', { name: 'Bowl the ball' }).click();
+  // Pool always has a second round. Bowling needs only one ball when the winner is at the end of a row.
+  await page.getByRole('button', { name: 'Pool table' }).click();
+  await page.getByRole('button', { name: 'Break the balls' }).click();
   const message = page.locator('.stage-ask');
   await message.getByRole('button', { name: 'Turn on shake to start' }).click({ timeout: 25_000 }); // GitHub draws 3D slowly
   await page.evaluate(() => window.dispatchEvent(new DeviceMotionEvent('devicemotion', { acceleration: { x: 0, y: 0, z: 0 } })));
@@ -64,13 +65,13 @@ test('a show started by a tap waits for a shake, and so does every round until t
   await expect(message.getByRole('button', { name: 'Every round' })).toHaveAttribute('aria-pressed', 'true');
   await shake(page);
   await expect(message).toHaveCount(0);
-  await expect(message.getByText('Shake again!')).toBeVisible({ timeout: 45_000 });
+  await expect(message.getByText('Shake again!')).toBeVisible({ timeout: 70_000 });
   await message.getByRole('button', { name: 'Only once' }).click();
   await expect(message).toHaveCount(0);
   await page.getByRole('button', { name: 'Back' }).click();
-  await page.getByRole('button', { name: 'Bowl the ball' }).click();
+  await page.getByRole('button', { name: 'Break the balls' }).click();
   await expect(message.getByRole('button', { name: 'Only once' })).toHaveAttribute('aria-pressed', 'true');
-  await message.getByRole('button', { name: 'Bowl the ball' }).click();
+  await message.getByRole('button', { name: 'Break the balls' }).click();
   await expect(message).toHaveCount(0);
 });
 
