@@ -76,8 +76,8 @@ test('a shake starts every picker', async ({ page }) => {
     started.add(await page.locator('.stage h2').innerText());
     await page.getByRole('button', { name: 'Back' }).click();
   }
-  // Surprise me is a choice too, and starts one of the eleven.
-  expect(started.size).toBe(11);
+  // Surprise me is a choice too, and starts one of the twelve.
+  expect(started.size).toBe(12);
 });
 
 test('shaking is asked for again after Pickle is reopened, but only by someone who turned it on', async ({ page }) => {

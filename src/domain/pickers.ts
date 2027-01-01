@@ -7,6 +7,7 @@ export const PICKERS = {
   dice: { name: 'Dice in a cup', start: 'Shake the cup', about: 'about 10 seconds' },
   globe: { name: 'Snow globe', start: 'Shake the globe', about: 'about 10 seconds' },
   marbles: { name: 'Marbles in a bag', start: 'Shake the bag', about: 'about 10 seconds' },
+  pool: { name: 'Pool table', start: 'Break the balls', about: 'about 16 seconds' },
   race: { name: 'Animal race', start: 'Start the race', about: 'about 15 seconds' },
   straws: { name: 'Draw straws', start: 'Draw the straws', about: 'about 10 seconds' },
   tower: { name: 'Champagne tower', start: 'Bump the table', about: 'about 10 seconds' },
