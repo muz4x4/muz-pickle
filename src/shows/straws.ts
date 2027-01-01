@@ -14,10 +14,11 @@ const THIN = 0.036;
 const TOP = 2.05;
 /** Drawing one out, holding it up, and dropping it. */
 const PULL = 0.55;
+const RISE = 1.4;
 const HOLD = 0.25;
 const FALL = 0.55;
-/** Drawing out the short one and holding it up. */
-const SHOW = 1.1;
+/** The short one is held up for longer. */
+const HOLD_SHORT = 0.9;
 const ENDING = 2.4;
 /** From one straw to the next: for a player who shakes for each, and the longest when nobody does. */
 const BY_HAND = 1.6;
@@ -25,6 +26,8 @@ const ALONE = 0.62;
 /** A long list isn't allowed to take more than this in all. */
 const ALL = 8;
 const READY = 0.5;
+/** Where they are laid: the tops of them all, how far forward the long ones are, and the short one in front of those. */
+const PILE = { x: -1.2, long: [CUP.radius + 0.3, CUP.radius + 0.75], short: CUP.radius + 1.15 } as const;
 
 const paintTag = ({ number, colour }: ShowItem) => drawnTexture(256, 176, (pen) => {
   pen.fillStyle = colour;
@@ -34,7 +37,7 @@ const paintTag = ({ number, colour }: ShowItem) => drawnTexture(256, 176, (pen) 
   pen.fillText(String(number), 128, 96);
 });
 
-/** Straws held in a cup, all the same height. Each shake draws one, until somebody gets the short one. */
+/** Straws held in a cup, all the same height. Each shake draws one, until somebody gets the short one. The long ones pile up in front of the cup, and it is laid next to them. */
 export const makeStraws: MakeShow = async (items, chosen) => {
   const stage = await openStage({ light: 'room', exposure: 0.95, behind: 0.6, blur: 0.3, turn: 2.2, view: [4, 4.5] });
   const { scene } = stage;
@@ -50,7 +53,8 @@ export const makeStraws: MakeShow = async (items, chosen) => {
   const dry = new MeshStandardMaterial({ map: speckled(256, { base: '#dcb765', dark: 'rgba(110,70,10,.22)', light: 'rgba(255,245,200,.3)', count: 5000 }, [1, 4]), roughness: 0.55, side: 2 });
   const joint = new TorusGeometry(THIN, 0.011, 8, 18);
   const straws = items.map((item, index) => {
-    const long = index === chosen ? SHORT : LONG;
+    const isShort = index === chosen;
+    const long = isShort ? SHORT : LONG;
     // The origin is the top, because that is all that shows until it is drawn.
     const straw = new Group();
     const stem = new Mesh(new CylinderGeometry(THIN, THIN * 1.12, long, 14, 1, true), dry);
@@ -69,13 +73,15 @@ export const makeStraws: MakeShow = async (items, chosen) => {
     scene.add(straw);
     const angle = index * 2.4;
     const out = Math.sqrt((index + 0.5) / items.length) * (CUP.radius - 0.14);
-    const side = index % 2 ? 1 : -1;
     return {
       straw,
       drawnAt: Infinity,
-      isShort: index === chosen,
+      isShort,
       home: { x: Math.sin(angle) * out, z: Math.cos(angle) * out, lean: Math.sin(angle) * out * -0.32, tip: Math.cos(angle) * out * 0.28, turn: between(-0.25, 0.25) },
-      lies: { x: side * between(0.75, 1.15), z: between(0.35, 1.7), turn: between(-0.5, 0.5), lean: (side * Math.PI) / 2, height: 0.05 + (index % 5) * 0.02 },
+      // All with their tops to the left, so that the lengths can be compared.
+      lies: isShort
+        ? { x: PILE.x, z: PILE.short, turn: 0, height: 0.05 }
+        : { x: PILE.x + between(-0.12, 0.12), z: between(...PILE.long), turn: between(-0.05, 0.05), height: 0.05 + (index % 5) * 0.03 },
     };
   });
   const order = planDraws(items.length, chosen);
@@ -93,29 +99,28 @@ export const makeStraws: MakeShow = async (items, chosen) => {
     if (!straw) return;
     straw.drawnAt = time;
     cues.push({ at: time, play: () => void playSound('leaves', { loudness: 0.35, rate: between(1.7, 2.2), lasting: 0 }) });
-    if (straw.isShort) {
-      shortAt = time;
-      shownAt = time + SHOW;
-      cues.push({ at: shownAt, play: () => void playSound('applause', { loudness: 0.7 }) });
-    } else cues.push({ at: time + PULL + HOLD + FALL, play: () => void playSound('clack1', { loudness: 0.35, rate: between(1.9, 2.4) }) });
+    const lands = time + PULL + (straw.isShort ? HOLD_SHORT : HOLD) + FALL;
+    cues.push({ at: lands, play: () => void playSound('clack1', { loudness: 0.35, rate: between(1.9, 2.4) }) });
+    if (!straw.isShort) return;
+    shortAt = time;
+    shownAt = lands;
+    cues.push({ at: shownAt, play: () => void playSound('applause', { loudness: 0.7 }) });
+    // With no long one on the table yet, somebody draws one to compare it with.
+    const long = drawn === 1 && straws.find((one) => !one.isShort);
+    if (long) long.drawnAt = time + PULL;
   }
 
   function place({ straw, drawnAt, isShort, home, lies }: (typeof straws)[number], time: number): void {
     const isDrawn = time >= drawnAt;
     const shiver = isDrawn ? 0 : Math.sin(time * 50 + home.x * 40) * 0.02 * shake;
-    const pull = isDrawn ? ease(progress(time, drawnAt, drawnAt + (isShort ? SHOW : PULL))) : 0;
-    straw.position.set(home.x + shiver, TOP + pull * (isShort ? 0.75 : 1.55), home.z);
+    const pull = isDrawn ? ease(progress(time, drawnAt, drawnAt + PULL)) : 0;
+    straw.position.set(home.x + shiver, TOP + pull * RISE, home.z);
     straw.rotation.set(home.tip * (1 - pull), home.turn * (1 - pull), home.lean * (1 - pull));
-    if (!isDrawn) return;
-    if (isShort) {
-      straw.position.set(mix(home.x, 0, pull), straw.position.y, mix(home.z, CUP.radius + 0.35, pull));
-      return;
-    }
-    const fall = progress(time, drawnAt + PULL + HOLD, drawnAt + PULL + HOLD + FALL);
+    const falls = drawnAt + PULL + (isShort ? HOLD_SHORT : HOLD);
+    const fall = progress(time, falls, falls + FALL);
     if (!fall) return;
-    const drop = fall ** 2;
-    straw.position.set(mix(home.x, lies.x + Math.sign(lies.lean) * -0.3, fall), mix(TOP + 1.55, lies.height, drop), mix(home.z, lies.z, fall));
-    straw.rotation.set(0, lies.turn * fall, lies.lean * ease(fall));
+    straw.position.set(mix(home.x, lies.x, fall), mix(TOP + RISE, lies.height, fall ** 2), mix(home.z, lies.z, fall));
+    straw.rotation.set(0, lies.turn * fall, (Math.PI / 2) * ease(fall));
   }
 
   let shake = 0;
@@ -130,9 +135,9 @@ export const makeStraws: MakeShow = async (items, chosen) => {
       }
       for (const cue of cues.filter(({ at }) => at <= time)) cues.splice(cues.indexOf(cue), 1)[0]?.play();
       straws.forEach((straw) => place(straw, time));
-      const near = shortAt === Infinity ? 0 : ease(progress(time, shortAt, shownAt));
-      const far = mix(1, 0.62, near);
-      stage.render(space, [Math.sin(time * 0.3) * 0.08, 0.22 * far, far], [0, mix(1.75, 2.1, near), mix(0, 0.5, near)]);
+      const near = shortAt === Infinity ? 0 : ease(progress(time, shownAt - FALL, shownAt + 0.5));
+      const far = mix(1, 0.72, near);
+      stage.render(space, [Math.sin(time * 0.3) * 0.08 * far, mix(0.22, 0.5, near) * far, far], [0, mix(1.45, 0.5, near), mix(0, PILE.short - 0.3, near)]);
     },
     close: stage.close,
   };

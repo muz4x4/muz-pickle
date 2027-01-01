@@ -17,7 +17,7 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20 # Ubuntu’s downloads, needed for the browsers, are sometimes very slow
     steps:
       - uses: actions/checkout@v6
         with:
