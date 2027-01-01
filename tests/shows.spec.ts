@@ -21,7 +21,7 @@ test('the race opens with every animal in it', async ({ page }) => {
   expect(problems).toEqual([]);
 });
 
-for (const [name, start] of [['Snow globe', 'Shake the globe'], ['Champagne tower', 'Bump the table'], ['Dice in a cup', 'Shake the cup'], ['Number balls', 'Start the machine'], ['Pick a card', 'Shuffle the cards'], ['Chocolate wheel', 'Spin the wheel'], ['Marbles in a bag', 'Shake the bag'], ['Bowling', 'Bowl the ball'], ['Draw straws', 'Draw the straws'], ['Last bird in the tree', 'Shake the tree']] as const) {
+for (const [name, start] of [['Snow globe', 'Shake the globe'], ['Champagne tower', 'Bump the table'], ['Dice in a cup', 'Shake the cup'], ['Number balls', 'Start the machine'], ['Pick a card', 'Shuffle the cards'], ['Chocolate wheel', 'Spin the wheel'], ['Marbles in a bag', 'Shake the bag'], ['Bowling', 'Bowl the ball'], ['Pool table', 'Break the balls'], ['Draw straws', 'Draw the straws'], ['Last bird in the tree', 'Shake the tree']] as const) {
   test(`${name} draws, and gives a winner`, async ({ page }) => {
     const problems: string[] = [];
     page.on('pageerror', (error) => problems.push(error.message));

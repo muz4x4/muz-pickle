@@ -13,6 +13,7 @@ export const loadShow: Record<PickerId, () => Promise<MakeShow>> = {
   dice: () => import('./dice').then((show) => show.makeDice),
   globe: () => import('./globe').then((show) => show.makeGlobe),
   marbles: () => import('./marbles').then((show) => show.makeMarbles),
+  pool: () => import('./pool').then((show) => show.makePool),
   race: () => import('./race').then((show) => show.makeRace),
   straws: () => import('./straws').then((show) => show.makeStraws),
   tower: () => import('./tower').then((show) => show.makeTower),

@@ -1,5 +1,8 @@
 # What changed
 
+## 0.10.0
+A new picker: Pool table. Every job is a numbered ball. A cue breaks the pack and sinks the rest, shot by shot, and the last ball standing wins. The sounds are from a real pool table. That makes 12 pickers.
+
 ## 0.9.3
 Another try at the blurred top of Pickle on an iPad. It now turns on the fix for every copy opened from its icon. On an iPad or iPhone, Settings also shows a small line about the screen, to help if it is still blurred.
 
