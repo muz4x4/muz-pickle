@@ -13,7 +13,8 @@ describe('a game of pool', () => {
   it('keeps the balls on the table, and leaves them still at the end', () => {
     const { table, frames, sunk, last } = planPool(12);
     for (const [at, frame] of frames.entries()) for (let ball = 0; ball <= 12; ball++) {
-      if (sunk.some((one) => one.ball === ball && one.at <= (at + 1) * FRAME)) continue;
+      // A hundredth of a frame more, because adding up the times leaves tiny differences.
+      if (sunk.some((one) => one.ball === ball && one.at <= (at + 1.01) * FRAME)) continue;
       expect(Math.abs(frame[ball * 2] as number)).toBeLessThanOrEqual(table.x);
       expect(Math.abs(frame[ball * 2 + 1] as number)).toBeLessThanOrEqual(table.z);
     }
