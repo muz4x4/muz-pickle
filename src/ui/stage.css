@@ -7,6 +7,12 @@
 .stage-skip { right: calc(var(--gap) + env(safe-area-inset-right)); bottom: calc(var(--gap) + env(safe-area-inset-bottom)); }
 .stage-mute { right: calc(var(--gap) + env(safe-area-inset-right)); top: calc(8px + env(safe-area-inset-top)); }
 .stage-hint { left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); translate: -50%; width: max-content; max-width: calc(100% - 32px); padding: 8px 16px; border-radius: 16px; background: rgb(12 19 16 / .85); text-align: center; font-size: 16px; }
+.stage-ask { display: grid; place-content: end center; pointer-events: none; }
+.stage-ask > div { display: grid; gap: 10px; width: min(320px, 100vw - 32px); padding: 16px; border-radius: 22px; background: rgb(12 19 16 / .88); text-align: center; pointer-events: auto; animation: pop .25s ease-out; }
+.stage-ask strong { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 26px; }
+.stage-ask strong svg { animation: hop .25s ease-in-out infinite alternate; }
+.stage-ask .how { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.stage-ask [aria-pressed='true'] { outline: 3px solid var(--colour); }
 .stage-wait { inset: 0; display: grid; place-content: center; color: var(--soft); font-size: 20px; }
 .key {
   top: calc(56px + env(safe-area-inset-top)); left: 0; max-height: calc(100% - 126px - env(safe-area-inset-top) - env(safe-area-inset-bottom));

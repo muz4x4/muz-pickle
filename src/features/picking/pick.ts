@@ -9,10 +9,12 @@ export interface Pick {
   items: ShowItem[];
   picker: PickerId;
   racers: RacerChoice;
+  /** Started by a shake, so the show needn't ask for one. */
+  isShaken: boolean;
 }
 
 /** `last` is the picker used before this one, so that a surprise is always a different one. */
-export function makePick(list: TaskList, last: PickerId | null): Pick {
+export function makePick(list: TaskList, last: PickerId | null, isShaken: boolean): Pick {
   const pool = itemsToPickFrom(list);
   const winner = pickOne(pool);
   const picker = list.picker === 'surprise' ? pickOne(PICKER_IDS.filter((id) => id !== last)) : list.picker;
@@ -22,6 +24,7 @@ export function makePick(list: TaskList, last: PickerId | null): Pick {
     racers: list.racers,
     chosen: pool.indexOf(winner),
     picker,
+    isShaken,
     items: pool.map((item, place) => {
       const index = list.items.indexOf(item);
       // Dice need numbers with no gaps, or they could add up to something already done.

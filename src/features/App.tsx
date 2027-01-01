@@ -67,9 +67,9 @@ function Screens({ services: { lists: store, settings, setSettings, shaking } }:
     goTo(null);
   }
 
-  function startPick(): void {
+  function startPick(isShaken = false): void {
     if (!list) return;
-    const next = makePick(list, lastPicker);
+    const next = makePick(list, lastPicker, isShaken);
     setPick(next);
     setLastPicker(next.picker);
     setEnd(null);
@@ -99,7 +99,7 @@ function Screens({ services: { lists: store, settings, setSettings, shaking } }:
         above={isOnly ? 'Only one left' : 'The winner is'}
         title={pick.winner.text}
         {...(end === 'not-shown' && { note: 'That picker could not be shown here, but the pick is just as fair.' })}
-        actions={[{ label: 'I’m on it', icon: 'play', run: closeStage }, { label: 'Done already', icon: 'tick', run: () => finish(pick.winner) }, ...(isOnly ? [] : [{ label: 'Not now, pick again', icon: 'dice' as const, run: startPick }])]}
+        actions={[{ label: 'I’m on it', icon: 'play', run: closeStage }, { label: 'Done already', icon: 'tick', run: () => finish(pick.winner) }, ...(isOnly ? [] : [{ label: 'Not now, pick again', icon: 'dice' as const, run: () => startPick() }])]}
       />
     );
   }

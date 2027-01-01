@@ -20,6 +20,8 @@ export interface Space {
 export interface Show {
   /** How long it runs, in seconds. */
   seconds: number;
+  /** When each round after the first begins. The show can be held there until the player is ready. */
+  rounds?: readonly number[];
   /** Draws the moment `time`. `step` is the time since the last drawing. */
   draw(time: number, step: number, space: Space): void;
   close(): void;

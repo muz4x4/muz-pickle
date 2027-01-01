@@ -120,6 +120,7 @@ export const makeBowling: MakeShow = async (items, chosen) => {
   let played = 0;
   return {
     seconds: settledAt + ENDING,
+    rounds: balls.slice(1).map(({ at }) => at - 0.1),
     draw(time, step, space) {
       clock = time;
       for (let cue = cues[played]; cue && cue.at <= time; cue = cues[++played]) void cue.play();
