@@ -1,5 +1,8 @@
 # What changed
 
+## 0.12.1
+Draw straws: the long straws pile up in front of the cup, and the short one is laid next to them, so you can see that it is short.
+
 ## 0.12.0
 - Birds: they fly in by themselves, and leave only while you shake. Many go at first, then fewer. Stop, and the rest sit there until you shake again.
 - Straws: each shake draws one straw, and the short one can come at any time, even first.

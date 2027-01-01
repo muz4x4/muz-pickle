@@ -89,6 +89,8 @@ test('the top edge has what iOS needs to leave out its blur, and nobody sees or 
   await expect(edge).toBeHidden();
   // An icon can be without the manifest that display-mode goes by, so Apple's own answer has to be enough.
   await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
+  // Safari's engine reports an error when a reload cuts off the check for a new version.
+  await page.waitForLoadState('networkidle');
   await page.reload();
   await expect(edge).toBeVisible();
   expect(await edge.boundingBox()).toEqual({ x: 0, y: 0, width: page.viewportSize()?.width, height: 12 });
