@@ -4,6 +4,8 @@ import { mix } from './maths';
 
 const LENGTH = 0.62;
 const GIRTH = 0.4;
+/** It is on its way this long before it hits the table. */
+export const COMES_IN = 0.75;
 
 /** Red leather with stitched seams and white laces, as an Australian football has. */
 function paintLeather() {
@@ -48,13 +50,13 @@ export function makeFooty(kicks: readonly { at: number; side: number }[], front:
     model,
     /** In fast past the camera, a thud into the front of the table, then a tumble away along the floor. */
     move(time: number) {
-      const kick = kicks.findLast(({ at }) => time > at - 0.75);
+      const kick = kicks.findLast(({ at }) => time > at - COMES_IN);
       model.visible = kick !== undefined;
       if (!kick) return;
       const since = time - kick.at;
       const edge = front + GIRTH;
       if (since < 0) {
-        const away = -since / 0.75;
+        const away = -since / COMES_IN;
         model.position.set(kick.side * (1.1 + away * 1.6), height - 1.1 * away + 1.1 * Math.sin(away * Math.PI), edge + away * 7);
       } else {
         const bounce = Math.abs(Math.cos(Math.min(since * 2.6, 9))) * height * Math.exp(-since * 1.1);

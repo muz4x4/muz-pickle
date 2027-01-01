@@ -1,5 +1,8 @@
 # What changed
 
+## 0.11.0
+On a phone or tablet, every picker now waits with a "Shake to start!" message. Shake or tap, and the message goes away. Bowling, dice, the pool table and the champagne tower have several rounds, and ask again before each one. Choose Only once on the message to shake just at the start.
+
 ## 0.10.0
 A new picker: Pool table. Every job is a numbered ball. A cue breaks the pack and sinks the rest, shot by shot, and the last ball standing wins. The sounds are from a real pool table. That makes 12 pickers.
 

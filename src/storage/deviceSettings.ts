@@ -10,10 +10,12 @@ export interface DeviceSettings {
   wantsShaking: boolean;
   /** Told about silent mode, by the setup guide or the first show. */
   knowsSilentMode: boolean;
+  /** One shake plays the whole show, where there could be one for every round. */
+  shakesOnce: boolean;
 }
 
 const KEY = 'muz-pickle-settings';
-const FIRST: DeviceSettings = { isMuted: false, setup: 'not-started', hasSeenTerms: false, isBackingUp: false, wantsShaking: false, knowsSilentMode: false };
+const FIRST: DeviceSettings = { isMuted: false, setup: 'not-started', hasSeenTerms: false, isBackingUp: false, wantsShaking: false, knowsSilentMode: false, shakesOnce: false };
 
 /** Losing one of these choices does no harm, so a browser that refuses them is not a fault. */
 export function readSettings(): DeviceSettings {

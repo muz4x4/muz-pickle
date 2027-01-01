@@ -1,6 +1,6 @@
 import { Body, Box, ContactMaterial, Cylinder, Material, Plane, SAPBroadphase, Vec3, World } from 'cannon-es';
 import { Vector3 } from 'three';
-import { makeFooty } from './footy';
+import { COMES_IN, makeFooty } from './footy';
 import { makeLiquid } from './liquid';
 import { texturesReady } from './materials';
 import { between, clamp, ease, mix, progress, shuffled } from './maths';
@@ -15,7 +15,7 @@ const DEEP = 2.3;
 /** A little slower than life, so that the splashes can be seen. */
 const PACE = 0.62;
 const FIRST_BUMP = 1;
-const BETWEEN_BUMPS = 2.3;
+const BETWEEN_BUMPS = 2.7;
 /** A glass still going this long after it started to fall breaks anyway, so the show always ends. */
 const LONGEST_FALL = 2.1;
 
@@ -183,6 +183,7 @@ export const makeTower: MakeShow = async (items, chosen) => {
 
   return {
     seconds: (settledAt + 1.9) / PACE,
+    rounds: bumps.slice(1).map((at) => (at - COMES_IN) / PACE),
     draw(realTime, realStep, space) {
       const time = realTime * PACE;
       const step = Math.min(realStep, 0.05) * PACE;

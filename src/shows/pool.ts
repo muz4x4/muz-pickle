@@ -114,6 +114,7 @@ export const makePool: MakeShow = async (items, chosen) => {
 
   return {
     seconds: ends + ENDING,
+    rounds: plan.shots.slice(1).map(({ at }) => (at - AIMING) / rate),
     draw(time, _step, space) {
       for (let cueing = cues[next]; cueing && cueing.at <= time; cueing = cues[++next]) void cueing.play();
       const clock = time * rate;

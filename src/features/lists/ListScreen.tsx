@@ -11,7 +11,7 @@ import { Icon } from '../../ui';
 
 interface Props {
   list: TaskList;
-  onPick(): void;
+  onPick(isShaken?: boolean): void;
   onFinish(item: Item): void;
 }
 
@@ -45,18 +45,18 @@ export function ListScreen({ list, onPick, onFinish }: Props) {
           <>
             <strong className="your-pick">{picked.text}</strong>
             <button className="main big" onClick={() => onFinish(picked)}><Icon name="tick" /> Done</button>
-            {todo.length > 1 && <button className="plain" onClick={onPick}><Icon name="dice" /> Not now, pick again</button>}
+            {todo.length > 1 && <button className="plain" onClick={() => onPick()}><Icon name="dice" /> Not now, pick again</button>}
           </>
         ) : todo.length === 0 && done.length > 0 ? (
           <button className="main big" onClick={putBack}><Icon name="again" /> Start again</button>
         ) : (
-          <button className="main big" disabled={todo.length === 0} onClick={onPick}><Icon name={todo.length > 0 ? 'play' : 'add'} /> {todo.length > 0 ? picker.start : 'Add something first'}</button>
+          <button className="main big" disabled={todo.length === 0} onClick={() => onPick()}><Icon name={todo.length > 0 ? 'play' : 'add'} /> {todo.length > 0 ? picker.start : 'Add something first'}</button>
         )}
         <button className="picker" onClick={() => setIsChoosing(true)}>
           <PickerPicture picker={list.picker} />
           <span>{picker.name}<small>Change picker</small></span>
         </button>
-        <ShakeToStart onShake={() => todo.length > 0 && onPick()} />
+        <ShakeToStart onShake={() => todo.length > 0 && onPick(true)} />
       </aside>
       <section className="notepaper">
         <AddItems onAdd={(text) => change((from) => addItems(from, text))} />

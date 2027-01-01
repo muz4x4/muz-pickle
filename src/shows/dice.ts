@@ -112,12 +112,13 @@ export const makeDice: MakeShow = async (items, chosen) => {
     const counted = values.slice(0, Math.max(0, Math.floor((time - counting) / each) + 1));
     if (time < total) return write(counted.join(' + '), counted.length ? '' : ' ');
     const sum = values.length > 1 ? `${values.join(' + ')} = ${add(values)}` : `${add(values)}`;
-    write(sum, isLast ? (items[chosen]?.text ?? '') : 'Too big! Shake again');
+    write(sum, isLast ? (items[chosen]?.text ?? '') : 'Too big! Roll again');
   }
 
   let played = 0;
   return {
     seconds: last.until,
+    rounds: rolls.slice(1).map(({ from: start }) => start - 0.1), // while the slate still says why
     draw(time, _step, space) {
       for (let cue = cues[played]; cue && cue.at <= time; cue = cues[++played]) if (time - cue.at < 0.3) void cue.play();
       const now = rolls.find(({ until }) => time < until) ?? last;
