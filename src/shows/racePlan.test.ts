@@ -34,6 +34,8 @@ it('changes the leader again and again', () => {
 it('gives no hint of the winner until the end', () => {
   const inFront = races.filter(({ chosen, plan }) => leaderAt(plan, FINISH - 2) === chosen).length;
   expect(inFront).toBeLessThan(races.length / 2);
+  const fromTheBack = races.filter(({ chosen, plan }) => plan.every((run) => whereAt(run, FINISH - 3, LENGTH) >= whereAt(plan[chosen] ?? run, FINISH - 3, LENGTH)));
+  expect(fromTheBack.length).toBeGreaterThan(5);
 });
 
 it('has real bursts and slow patches', () => {
@@ -61,8 +63,19 @@ it('never has the runners speeding up and slowing down together', () => {
   expect(pairs.filter((pair) => pair > 0.7).length / pairs.length).toBeLessThan(0.03);
 });
 
-it('keeps every runner close enough to the steady pace to stay on a phone’s screen', () => {
+it('keeps every runner within reach of the others', () => {
   for (const { plan } of races) for (const run of plan) {
-    for (let time = 0; time < FINISH; time += 0.1) expect(Math.abs(whereAt(run, time, LENGTH) - whereAt(PACE, time, LENGTH))).toBeLessThan(1.31);
+    for (let time = 0; time < FINISH; time += 0.1) expect(Math.abs(whereAt(run, time, LENGTH) - whereAt(PACE, time, LENGTH))).toBeLessThan(2.51);
+  }
+});
+
+it('has fast runs and slow spells of all lengths', () => {
+  const lengths = { fast: [] as number[], slow: [] as number[] };
+  for (const { plan } of races) for (const { times, ahead } of plan) {
+    for (let i = 1; i < times.length - 1; i++) lengths[(ahead[i] ?? 0) > (ahead[i - 1] ?? 0) ? 'fast' : 'slow'].push((times[i] ?? 0) - (times[i - 1] ?? 0));
+  }
+  for (const all of Object.values(lengths)) {
+    expect(all.filter((length) => length < 1).length / all.length).toBeGreaterThan(0.15);
+    expect(all.filter((length) => length > 2.5).length / all.length).toBeGreaterThan(0.1);
   }
 });

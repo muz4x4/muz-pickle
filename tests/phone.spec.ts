@@ -62,7 +62,7 @@ test('a show started by a tap waits for a shake, and so does every round until t
   await message.getByRole('button', { name: 'Turn on shake to start' }).click({ timeout: 25_000 }); // GitHub draws 3D slowly
   await page.evaluate(() => window.dispatchEvent(new DeviceMotionEvent('devicemotion', { acceleration: { x: 0, y: 0, z: 0 } })));
   await expect(message.getByText('Shake to start!')).toBeVisible();
-  await expect(message.getByRole('button', { name: 'Every round' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(message.getByRole('button', { name: 'Every time' })).toHaveAttribute('aria-pressed', 'true');
   await shake(page);
   await expect(message).toHaveCount(0);
   await expect(message.getByText('Shake again!')).toBeVisible({ timeout: 70_000 });
@@ -165,4 +165,21 @@ test('setup starts at step 1 when opened from the Home Screen, and later counts 
   await page.getByRole('button', { name: /set up|setup/i }).first().click();
   await expect(page.getByText('Setup, step 1 of 3')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Turn on shaking' })).toBeVisible();
+});
+
+test('birds fly in by themselves, and leave only while the phone is shaken', async ({ page }) => {
+  test.setTimeout(150_000);
+  await openKitchen(page);
+  await page.getByRole('button', { name: 'Turn on shake to start' }).click();
+  await page.evaluate(() => window.dispatchEvent(new DeviceMotionEvent('devicemotion', { acceleration: { x: 0, y: 0, z: 0 } })));
+  await page.getByRole('button', { name: /Change picker/ }).click();
+  await page.getByRole('button', { name: 'Last bird in the tree' }).click();
+  await page.getByRole('button', { name: 'Shake the tree' }).click();
+  const message = page.locator('.stage-ask');
+  await expect(message.getByText('Shake to start!')).toBeVisible({ timeout: 40_000 });
+  await shake(page);
+  await expect(message).toHaveCount(0);
+  await expect(message.getByText('Shake again!')).toBeVisible({ timeout: 40_000 });
+  await page.evaluate(() => setInterval(() => window.dispatchEvent(new DeviceMotionEvent('devicemotion', { acceleration: { x: 20, y: 0, z: 0 } })), 50));
+  await expect(page.locator('.winner')).toBeVisible({ timeout: 90_000 });
 });

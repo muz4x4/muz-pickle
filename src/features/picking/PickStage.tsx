@@ -6,6 +6,7 @@ import { appleDevice, thisDevice } from '../setup/install';
 import { layOutKey } from './keyLayout';
 import type { Pick } from './pick';
 import { ShakeMessage } from './ShakeMessage';
+import { takeTurns, type Asking } from './turns';
 import { Icon } from '../../ui';
 
 interface Props {
@@ -21,8 +22,8 @@ export function PickStage({ pick, onEnd, onLeave }: Props) {
   const space = useRef(layout.space);
   const [isReady, setIsReady] = useState(false);
   const { settings, setSettings, shaking } = useServices();
-  const [asking, setAsking] = useState<'start' | 'again' | null>(null);
-  const goOn = useRef(() => {});
+  const [asking, setAsking] = useState<Asking>(null);
+  const goOn = useRef<(isTap: boolean) => void>(() => {});
   const { isMuted, knowsSilentMode } = useStore(settings);
   // An app can't tell that a phone is on silent, so the first show says where to look.
   const [silentDevice] = useState(() => (knowsSilentMode ? null : appleDevice(thisDevice())));
@@ -56,25 +57,23 @@ export function PickStage({ pick, onEnd, onLeave }: Props) {
       show.draw(0, 0, space.current);
       place.prepend(canvas);
       setIsReady(true);
-      let isHeld = false;
-      const hold = (until: 'start' | 'again') => { isHeld = true; setAsking(until); };
-      goOn.current = () => { isHeld = false; setAsking(null); };
-      // A computer can't be shaken, so nothing is asked there.
-      const canShake = () => shaking.state.get() !== 'unavailable';
-      if (canShake() && !pick.isShaken) hold('start');
-      let round = 0;
+      const turns = takeTurns(made, {
+        isShaken: pick.isShaken,
+        canShake: shaking.state.get() !== 'unavailable',
+        isShaking: shaking.isShaking,
+        shakesOnce: () => settings.get().shakesOnce,
+        ask: setAsking,
+      });
+      goOn.current = turns.go;
       let time = 0;
       let last: number | undefined;
       const next = (now: number) => {
         // Away from the app, the show waits.
         const step = Math.min(0.1, (now - (last ?? now)) / 1000);
         last = now;
-        if (!isHeld) time += step; // whatever is still falling lands while the show is held
-        made.draw(time, step, space.current);
-        if (time >= (made.rounds?.[round] ?? Infinity)) {
-          round++;
-          if (canShake() && !settings.get().shakesOnce) hold('again');
-        }
+        const shaken = turns.next(time, step);
+        if (!turns.isHeld()) time += step; // whatever is still falling lands while the show is held
+        made.draw(time, step, space.current, shaken);
         if (time > made.seconds) end();
         else frame = requestAnimationFrame(next);
       };
@@ -98,7 +97,7 @@ export function PickStage({ pick, onEnd, onLeave }: Props) {
       </ol>
       {!isReady && <p className="stage-wait" role="status">Getting it ready…</p>}
       <button className="icon stage-mute" aria-label={isMuted ? 'Turn sound on' : 'Turn sound off'} onClick={() => setSettings({ isMuted: !isMuted })}><Icon name={isMuted ? 'soundOff' : 'soundOn'} /></button>
-      {asking && <ShakeMessage picker={pick.picker} asking={asking} space={layout.space} onGo={() => goOn.current()} />}
+      {asking && <ShakeMessage picker={pick.picker} asking={asking} space={layout.space} onGo={(isTap) => goOn.current(isTap)} />}
       {silentDevice && !isMuted && !asking && <p className="stage-hint">No sound? Turn off silent mode on your {silentDevice}.</p>}
       <button className="plain stage-back" onClick={onLeave}><Icon name="back" /> Back</button>
       <button className="plain stage-skip" onClick={() => onEnd()}><Icon name="skip" /> Skip</button>

@@ -2,7 +2,7 @@ import type { PickerId } from '../domain';
 import type { MakeShow } from './show';
 
 export { cheer, loadSounds, muteSound, playSound, restSound, stopSounds, wakeSound } from './sound';
-export type { Show, ShowItem, Space } from './show';
+export type { Shaken, Show, ShowItem, Space } from './show';
 
 /** The 3D parts are big, so each show loads only when it is wanted. */
 export const loadShow: Record<PickerId, () => Promise<MakeShow>> = {

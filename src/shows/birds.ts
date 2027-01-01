@@ -1,7 +1,7 @@
 import { Color, Group, Mesh, MeshBasicMaterial, PlaneGeometry } from 'three';
 import { type BirdKind, flap, loadBirdSounds, makeChorus } from './birdCalls';
 import { makeFilm } from './film';
-import { ARRIVING, flyingAt, LEAVING, type Wings } from './flight';
+import { ARRIVING, CROUCH, flyingAt, LEAVING, type Wings } from './flight';
 import { makeGumTree } from './gumTree';
 import { texture, texturesReady } from './materials';
 import { between, ease, mix, progress, shuffled } from './maths';
@@ -35,14 +35,15 @@ const TALL = 0.6;
 
 const LAST_LANDED = 3;
 /** Time first for the birds to call from the branches. */
-const SHAKEN = 5.4;
-const SHAKEN_UNTIL = 6.6;
-const LAST_LEAVES = 14.4;
-const SECONDS = 18.4;
+const CALLED = 5.4;
+/** How long the tree has to be shaken, in all, for the last of so many birds to leave. */
+const shakingFor = (birds: number) => Math.min(6.5, 1.5 + birds * 0.5);
+const RUSTLE = 1.1;
+const ENDING = 4;
 const ROOM = 1.12;
 const APART = 1.18;
 
-/** Birds land in a gum tree. Shake it, and they fly off one by one until the chosen item's bird is left. */
+/** Birds land in a gum tree. They leave while it is shaken, and sit tight when it isn't, until the chosen item's bird is left. */
 export const makeBirds: MakeShow = async (items, chosen) => {
   const isTall = innerHeight > innerWidth;
   const columns = Math.min(items.length, Math.ceil(Math.sqrt(items.length * (isTall ? 0.55 : 1.1))));
@@ -59,6 +60,7 @@ export const makeBirds: MakeShow = async (items, chosen) => {
   const tree = makeGumTree(rows, wide, APART);
   scene.add(tree.group);
 
+  const enough = shakingFor(items.length);
   const kinds = shuffled(KINDS);
   const leaveOrder = shuffled(items.map((_, index) => index).filter((index) => index !== chosen));
   const birds = await Promise.all(items.map(async (item, index) => {
@@ -76,9 +78,9 @@ export const makeBirds: MakeShow = async (items, chosen) => {
     const place = new Group().add(film.mesh, number);
     scene.add(place);
     const order = leaveOrder.indexOf(index);
-    // Quick at first, then slower, so that the last few hold everybody up.
-    const leaves = index === chosen ? SECONDS * 2 : SHAKEN_UNTIL + (LAST_LEAVES - SHAKEN_UNTIL) * ((order + 1) / leaveOrder.length) ** 1.35;
-    return { kind, film, number, place, home, chest, wings, leaves, lands: between(ARRIVING + 0.1, LAST_LANDED), facing: Math.random() < 0.5 ? 1 : -1, beat: between(0, 9), hasLeft: false };
+    // Lots go at first, and the last few hang on.
+    const holdsOn = index === chosen ? Infinity : enough * ((order + 1) / leaveOrder.length) ** 2;
+    return { kind, film, number, place, home, chest, wings, holdsOn, leaves: Infinity, lands: between(ARRIVING + 0.1, LAST_LANDED), facing: Math.random() < 0.5 ? 1 : -1, beat: between(0, 9), hasLeft: false };
   }));
   const winner = birds[chosen];
   if (!winner) throw new Error('The chosen item is not in the show');
@@ -86,21 +88,37 @@ export const makeBirds: MakeShow = async (items, chosen) => {
   await Promise.all([loadBirdSounds(), loadSounds(['leaves', 'applause']), texturesReady()]);
   const chorus = makeChorus();
   let hasArrived = false;
-  let hasShaken = false;
   let hasCheered = false;
+  let hasLanded = false;
+  let shaking = 0;
+  let shake = 0;
+  let rustles = 0;
+  /** When the last of the others leaves. */
+  let alone = Infinity;
+
+  function shakeTree(time: number, step: number, isShaken: boolean): void {
+    shake += ((isShaken ? 1 : 0) - shake) * Math.min(1, step * 9);
+    if (!isShaken) return;
+    shaking += step;
+    if (time > rustles) {
+      rustles = time + RUSTLE;
+      void playSound('leaves', { loudness: 0.9 });
+    }
+    for (const bird of birds) if (bird.leaves === Infinity && shaking >= bird.holdsOn) bird.leaves = time + CROUCH;
+    if (shaking >= enough) alone = time + CROUCH;
+  }
+
   return {
-    seconds: SECONDS,
-    draw(time, _, space) {
-      const shake = progress(time, SHAKEN, SHAKEN + 0.2) * (1 - progress(time, SHAKEN_UNTIL - 0.5, SHAKEN_UNTIL));
+    get seconds() { return alone + ENDING; },
+    get isWaiting() { return hasLanded && alone === Infinity; },
+    draw(time, step, space, shaken) {
+      hasLanded = time > LAST_LANDED + 0.3;
+      shakeTree(time, step, alone === Infinity && (shaken === 'by hand' ? hasLanded : shaken === 'alone' && time > CALLED));
       if (!hasArrived && time > 0.6) {
         hasArrived = true;
         flap(birds.length);
       }
-      if (!hasShaken && time > SHAKEN) {
-        hasShaken = true;
-        void playSound('leaves', { loudness: 0.9 });
-      }
-      if (time < LAST_LEAVES) chorus.sing(birds.filter(({ lands, leaves }) => time > lands && time < leaves).map(({ kind }) => kind), time);
+      if (time < alone) chorus.sing(birds.filter(({ lands, leaves }) => time > lands && time < leaves).map(({ kind }) => kind), time);
       tree.group.rotation.z = Math.sin(time * 21) * 0.008 * shake;
       tree.sway(time, shake);
       for (const one of birds) {
@@ -121,7 +139,7 @@ export const makeBirds: MakeShow = async (items, chosen) => {
           flap(birds.length);
         }
       }
-      const near = ease(progress(time, LAST_LEAVES + 1.3, LAST_LEAVES + 2.8));
+      const near = alone === Infinity ? 0 : ease(progress(time, alone + 1.3, alone + 2.8));
       if (near > 0 && !hasCheered) {
         hasCheered = true;
         chorus.call(winner.kind, time, 1);

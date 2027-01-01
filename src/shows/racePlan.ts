@@ -1,6 +1,6 @@
 import { between, ease, mix, progress } from './maths';
 
-/** One runner's bursts and slow patches: how far ahead of the steady pace it is at its own times, in metres. */
+/** One runner's fast runs and slow spells: how far ahead of the steady pace it is at its own times, in metres. */
 export interface Run {
   times: readonly number[];
   ahead: readonly number[];
@@ -10,30 +10,38 @@ export interface Run {
 
 /** When the chosen one crosses the line. */
 export const FINISH = 13;
-/** How far the leader and the last are from the middle of the pack. More would leave a phone's screen. */
-const SPREAD = 0.95;
-/** The most a runner gains or loses in a second. Losing any faster would stop it. */
-const GAIN = 2.2;
-const LOSS = 1.25;
+/** How far ahead of the steady pace, and behind it, a runner may be. The last can drop out of the picture and still win. */
+const FRONT = 1.6;
+const REAR = 2.5;
+/** What a runner gains in a second of a fast run, or loses in a slow spell, at least and at most. Losing any faster would stop it. */
+const GAIN = [0.7, 2.2] as const;
+const LOSS = [0.5, 1.25] as const;
+/** How long those last. Most are short, and a few are very long. */
+const spell = () => 0.5 + 4 * Math.random() ** 1.6;
 const LEAD_CHANGES = 5;
 
-/** The steady pace, for the camera to follow, so that no one runner's burst moves the whole picture. */
+/** The steady pace, which the runners are ahead of or behind. */
 export const PACE: Run = { times: [0, FINISH], ahead: [0, 0], beyond: 1.2 };
 
-/** Every runner changes speed at times and by amounts of its own. */
+/** Every runner has fast runs and slow spells in turn, with lengths and speeds of their own. */
 function planRun(isChosen: boolean): Run {
   const times = [0];
   const ahead = [0];
   const lastPush = FINISH - between(1.2, 2.6);
-  for (let time = between(0.4, 1.8); time < lastPush; time += between(0.6, 2.4)) {
-    const [before = 0, from = 0] = [times.at(-1), ahead.at(-1)];
-    const gap = time - before;
+  let isFast = Math.random() < 0.5;
+  for (let time = 0, from = 0; time < lastPush; isFast = !isFast) {
+    const room = isFast ? FRONT - from : REAR + from;
+    const [least, most] = isFast ? GAIN : LOSS;
+    // It ends sooner if it would leave the pack, so that nobody seems stuck at one place in it.
+    const lasts = Math.min(spell(), Math.max(0.3, room / least), lastPush - time);
+    const change = Math.min(room, between(least, most) * lasts);
+    time += lasts;
+    // Near the end nobody may be so far ahead that it couldn't be passed by the line.
+    from = Math.min(from + (isFast ? change : -change), LOSS[1] * (FINISH - time) - 0.4);
     times.push(time);
-    // The further ahead it is, the likelier it is to tire, and the further behind, the likelier to burst.
-    const change = between(-SPREAD, SPREAD) > from ? GAIN : -LOSS;
-    ahead.push(Math.max(-SPREAD, Math.min(SPREAD, from + change * gap * between(0.3, 1))));
+    ahead.push(from);
   }
-  const behind = isChosen ? 0 : between(0.2, Math.min(1.3, LOSS * (FINISH - (times.at(-1) ?? 0)) - (ahead.at(-1) ?? 0)));
+  const behind = isChosen ? 0 : between(0.2, Math.min(1.3, LOSS[1] * (FINISH - (times.at(-1) ?? 0)) - (ahead.at(-1) ?? 0)));
   return { times: [...times, FINISH], ahead: [...ahead, -behind], beyond: isChosen ? 2.4 : behind + between(0.1, 0.8) };
 }
 
